@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b34">
+  <title>GroupFlow | จัดการงานและเวลา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2925;
+      --muted: #78827d;
+      --line: #e7e9e3;
+      --paper: #fbfbf8;
+      --white: #fff;
+      --green: #183b34;
+      --green-soft: #e6f0e9;
+      --lime: #d3ef76;
+      --coral: #e7775e;
+      --coral-soft: #f9e9e3;
+      --blue: #6684bd;
+      --blue-soft: #e9eef8;
+      --amber: #d9a348;
+      --amber-soft: #f8f0dd;
+      --radius: 8px;
+      font-family: "DM Sans", "Noto Sans Thai", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    .app[hidden] { display: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; padding: 27px 17px 18px; color: #f7f8f4; background: var(--green); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 11px 30px; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px 10px 10px 3px; color: var(--green); background: var(--lime); font-size: 19px; font-weight: 700; }
+    .brand-name { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+    .brand-name span { display: block; margin-top: 1px; color: #a9bbb2; font-size: 10px; font-weight: 500; }
+    .workspace-label { padding: 0 12px 9px; color: #9eafa7; font-size: 10px; font-weight: 700; letter-spacing: 0; }
+    .workspace-switch { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 10px 11px; border: 1px solid #395950; border-radius: 6px; color: white; background: #24473f; text-align: left; }
+    .workspace-switch strong { font-size: 12px; font-weight: 600; }
+    .workspace-switch span { color: #b6c4be; font-size: 11px; }
+    .nav { display: grid; gap: 5px; margin-top: 30px; }
+    .nav button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 6px; color: #b8c5bf; background: transparent; text-align: left; font-size: 12px; transition: background .18s, color .18s; }
+    .nav button:hover, .nav button.active { color: #fff; background: #2a5046; }
+    .nav button.active { box-shadow: inset 3px 0 var(--lime); }
+    .nav-icon { display: inline-grid; width: 17px; place-items: center; font-size: 15px; }
+    .nav-count { margin-left: auto; color: #b6c4be; font-size: 10px; }
+    .sidebar-spacer { flex: 1; }
+    .week-card { padding: 15px 14px; border: 1px solid #38594f; border-radius: 7px; background: #20453b; }
+    .week-card .eyebrow { color: #b0c1b8; font-size: 10px; }
+    .week-card strong { display: block; margin-top: 5px; font-size: 13px; }
+    .week-card p { margin: 7px 0 0; color: #c1cec8; font-size: 10px; line-height: 1.7; }
+    .user-chip { display: flex; align-items: center; gap: 10px; margin-top: 19px; padding: 13px 8px 0; border-top: 1px solid #38594f; }
+    .user-avatar { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; color: #28443a; background: #e3b7a5; font-size: 11px; font-weight: 700; }
+    .user-chip strong { display: block; font-size: 11px; }
+    .user-chip small { display: block; margin-top: 2px; color: #a9bbb2; font-size: 9px; }
+    .main { min-width: 0; padding: 0 35px 48px; }
+    .topbar { display: flex; min-height: 71px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .breadcrumbs { color: var(--muted); font-size: 11px; }
+    .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button { position: relative; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 6px; color: #4b5852; background: var(--white); }
+    .icon-button:hover { border-color: #bcc7bd; background: #f5f7f1; }
+    .notify-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border: 1px solid white; border-radius: 50%; background: var(--coral); }
+    .today-label { margin: 0 8px 0 5px; color: var(--muted); font-size: 10px; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 28px 0 19px; }
+    .page-heading h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0; }
+    .page-heading p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .heading-actions { display: flex; gap: 8px; }
+    .button { display: inline-flex; min-height: 35px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; color: #44524b; background: white; font-size: 10px; font-weight: 600; transition: transform .15s, background .15s; }
+    .button:hover { background: #f4f6f1; transform: translateY(-1px); }
+    .button.primary { border-color: var(--green); color: white; background: var(--green); }
+    .button.primary:hover { background: #285348; }
+    .button .plus { font-size: 17px; font-weight: 400; line-height: 1; }
+    .overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .metric { min-height: 103px; padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .metric-icon { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 6px; color: var(--green); background: var(--green-soft); font-size: 13px; }
+    .metric:nth-child(2) .metric-icon { color: #bd5e49; background: var(--coral-soft); }
+    .metric:nth-child(3) .metric-icon { color: #987127; background: var(--amber-soft); }
+    .metric:nth-child(4) .metric-icon { color: #5773a8; background: var(--blue-soft); }
+    .metric-value { margin-top: 11px; font-size: 24px; font-weight: 700; line-height: 1; }
+    .metric-foot { margin-top: 7px; color: var(--muted); font-size: 9px; }
+    .metric-foot strong { color: #4d785b; font-weight: 600; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(245px, .92fr); gap: 14px; margin-top: 16px; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 17px 12px; }
+    .panel-title { margin: 0; font-size: 12px; font-weight: 700; }
+    .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+    .text-button { padding: 4px 0; border: 0; color: #527b65; background: transparent; font-size: 9px; font-weight: 600; }
+    .text-button:hover { color: var(--green); text-decoration: underline; }
+    .task-list { padding: 0 17px 6px; }
+    .task-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 82px 74px; gap: 10px; align-items: center; min-height: 57px; border-top: 1px solid #eff0ec; }
+    .check-task { display: grid; width: 17px; height: 17px; place-items: center; padding: 0; border: 1px solid #c8d0c8; border-radius: 5px; color: white; background: white; font-size: 11px; }
+    .check-task.done { border-color: #6a9378; background: #6a9378; }
+    .task-main { min-width: 0; }
+    .task-name { overflow: hidden; color: #35423c; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .task-name.done-text { color: #9aa39d; text-decoration: line-through; }
+    .task-meta { display: flex; gap: 7px; margin-top: 4px; color: #929b95; font-size: 8px; }
+    .priority { width: fit-content; padding: 4px 6px; border-radius: 4px; font-size: 8px; text-align: center; }
+    .priority.high { color: #b95440; background: var(--coral-soft); }
+    .priority.medium { color: #987127; background: var(--amber-soft); }
+    .priority.low { color: #5b7a62; background: var(--green-soft); }
+    .assignee { display: flex; align-items: center; gap: 5px; color: #59665f; font-size: 8px; white-space: nowrap; }
+    .mini-avatar { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #394a42; background: #e6d6c6; font-size: 8px; font-weight: 700; }
+    .mini-avatar.blue { background: #d7e1ef; }
+    .mini-avatar.rose { background: #efd5cb; }
+    .mini-avatar.lime { background: #e0e9c2; }
+    .mini-avatar.lavender { background: #ddd9ed; }
+    .due { color: #7f8983; font-size: 8px; text-align: right; white-space: nowrap; }
+    .due.overdue { color: #bf5b47; font-weight: 600; }
+    .empty-state { padding: 25px 10px; color: var(--muted); font-size: 10px; text-align: center; }
+    .team-list { padding: 0 17px 9px; }
+    .member-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) 38px; gap: 9px; align-items: center; padding: 11px 0; border-top: 1px solid #eff0ec; }
+    .member-row .mini-avatar { width: 28px; height: 28px; font-size: 9px; }
+    .member-name { overflow: hidden; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .member-role { margin-top: 3px; color: var(--muted); font-size: 8px; }
+    .member-hours { color: #50635a; font-size: 9px; font-weight: 600; text-align: right; white-space: nowrap; }
+    .member-hours small { display: block; margin-top: 3px; color: #9aa29d; font-size: 7px; font-weight: 400; }
+    .capacity { grid-column: 2 / 4; height: 4px; margin-top: -3px; overflow: hidden; border-radius: 4px; background: #edf0ea; }
+    .capacity span { display: block; height: 100%; border-radius: 4px; background: #8db598; }
+    .capacity span.busy { background: var(--coral); }
+    .time-panel { margin-top: 14px; }
+    .week-controls { display: flex; align-items: center; gap: 6px; color: #66736c; font-size: 9px; }
+    .week-controls button { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid var(--line); border-radius: 5px; color: #66736c; background: white; }
+    .week-grid { display: grid; grid-template-columns: 67px repeat(5, minmax(50px, 1fr)); gap: 0; padding: 3px 15px 16px; }
+    .week-cell { position: relative; min-height: 36px; border-top: 1px solid #eff0ec; }
+    .week-cell.day { display: grid; min-height: 32px; place-items: center; border-top: 0; color: #7c8780; font-size: 8px; }
+    .week-cell.time { padding-top: 8px; color: #9aa29d; font-size: 8px; }
+    .week-cell.today { color: var(--green); font-weight: 700; }
+    .schedule-block { position: absolute; top: 5px; right: 3px; left: 3px; min-height: 25px; padding: 5px 5px 3px; overflow: hidden; border-radius: 4px; color: #355345; background: #e5efe5; font-size: 7px; line-height: 1.3; white-space: nowrap; }
+    .schedule-block.coral { color: #995845; background: #f8e8df; }
+    .schedule-block.blue { color: #4e6389; background: #e7edf7; }
+    .schedule-block.gold { color: #806930; background: #f6f0dc; }
+    .schedule-block span { display: block; overflow: hidden; text-overflow: ellipsis; }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(230px, .85fr); gap: 14px; margin-top: 14px; }
+    .workload-body { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 13px; height: 126px; padding: 7px 17px 16px; }
+    .workload-day { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: 6px; color: #8a948d; font-size: 8px; }
+    .bar-track { display: flex; width: min(28px, 75%); height: 86px; align-items: end; overflow: hidden; border-radius: 4px 4px 2px 2px; background: #f0f2ed; }
+    .bar-fill { width: 100%; border-radius: 4px 4px 0 0; background: #a7c7ac; transition: height .25s ease; }
+    .workload-day:nth-child(3) .bar-fill { background: var(--green); }
+    .focus-box { padding: 15px 16px; }
+    .focus-top { display: flex; align-items: center; justify-content: space-between; }
+    .focus-top h3 { margin: 0; font-size: 11px; }
+    .focus-tag { padding: 4px 6px; border-radius: 4px; color: #567358; background: #edf4e5; font-size: 8px; }
+    .focus-box p { margin: 10px 0; color: #79837d; font-size: 9px; line-height: 1.7; }
+    .focus-timer { display: flex; align-items: center; justify-content: space-between; padding-top: 9px; border-top: 1px solid #eff0ec; }
+    .focus-clock { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timer-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 0; border-radius: 5px; color: var(--green); background: var(--lime); font-size: 9px; font-weight: 700; }
+    .timer-button.running { color: #a14536; background: var(--coral-soft); }
+    .view-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; padding: 0 0 13px; }
+    .filter-group { display: flex; gap: 6px; }
+    .filter-button { padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; color: #68746d; background: white; font-size: 9px; }
+    .filter-button.active { border-color: #b4c9b8; color: var(--green); background: #edf4ed; }
+    .search-input { width: 190px; height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; outline: 0; font-size: 9px; }
+    .search-input:focus { border-color: #87a78e; }
+    .full-task-list .task-row { grid-template-columns: 20px minmax(0, 1fr) 92px 84px 79px; padding: 0 15px; }
+    .full-task-list .task-row:first-child { border-top: 0; }
+    .list-head { display: grid; grid-template-columns: 20px minmax(0, 1fr) 92px 84px 79px; gap: 10px; padding: 10px 15px; border-bottom: 1px solid var(--line); color: #8a948d; font-size: 8px; }
+    .member-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .member-card { padding: 15px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .member-card-top { display: flex; align-items: center; gap: 10px; }
+    .member-card-top .mini-avatar { width: 35px; height: 35px; font-size: 10px; }
+    .member-card h3 { margin: 0; font-size: 11px; }
+    .member-card p { margin: 4px 0 0; color: var(--muted); font-size: 8px; }
+    .member-stats { display: flex; justify-content: space-between; margin: 15px 0 8px; color: #78827d; font-size: 8px; }
+    .member-stats strong { color: var(--ink); font-size: 10px; }
+    .member-card .capacity { margin-top: 0; }
+    .timeline-view { display: grid; gap: 11px; }
+    .timeline-row { display: grid; grid-template-columns: 86px 1fr; gap: 14px; align-items: center; padding: 12px 15px; border-bottom: 1px solid #eff0ec; }
+    .timeline-date { color: #7b867f; font-size: 9px; }
+    .timeline-date strong { display: block; margin-top: 3px; color: var(--ink); font-size: 10px; }
+    .timeline-events { display: flex; flex-wrap: wrap; gap: 7px; }
+    .timeline-event { padding: 7px 9px; border-left: 3px solid #87a991; border-radius: 3px; color: #42584a; background: #edf4ed; font-size: 8px; }
+    .timeline-event.coral { border-color: var(--coral); color: #995845; background: var(--coral-soft); }
+    .timeline-event.blue { border-color: var(--blue); color: #4e6389; background: var(--blue-soft); }
+    .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: #11251fc9; animation: fade-in .15s ease-out; }
+    .modal { width: min(420px, 100%); padding: 22px; border-radius: 9px; background: white; box-shadow: 0 20px 70px #11251f55; animation: rise-in .2s ease-out; }
+    .modal-head { display: flex; align-items: start; justify-content: space-between; margin-bottom: 18px; }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .modal-close { width: 27px; height: 27px; border: 0; border-radius: 5px; color: #76817a; background: #f1f3ee; font-size: 17px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #59665e; font-size: 9px; font-weight: 600; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 35px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 5px; outline: 0; color: var(--ink); background: white; font-size: 10px; }
+    .field textarea { min-height: 66px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #87a78e; }
+    .modal-actions { display: flex; justify-content: end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; z-index: 30; right: 20px; bottom: 20px; padding: 11px 14px; border-radius: 6px; color: white; background: var(--green); box-shadow: 0 8px 25px #182f2750; font-size: 10px; animation: rise-in .2s ease-out; }
+    .auth-screen { position: fixed; z-index: 50; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(390px, .82fr); background: #f4f5ef; }
+    .auth-screen[hidden] { display: none; }
+    .auth-visual { display: flex; min-height: 100vh; flex-direction: column; justify-content: space-between; padding: 38px clamp(28px, 6vw, 88px); color: #f6f7f1; background: var(--green); }
+    .auth-brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; }
+    .auth-brand .brand-mark { flex: 0 0 auto; }
+    .auth-copy { max-width: 520px; padding: 55px 0; }
+    .auth-kicker { color: var(--lime); font-size: 10px; font-weight: 700; }
+    .auth-copy h1 { margin: 15px 0 12px; font-size: clamp(30px, 4vw, 52px); line-height: 1.22; }
+    .auth-copy p { max-width: 390px; margin: 0; color: #c1cec8; font-size: 13px; line-height: 1.9; }
+    .auth-art { display: grid; width: min(390px, 100%); grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 30px; }
+    .auth-art span { display: grid; min-height: 64px; place-items: center; border: 1px solid #47665a; border-radius: 6px; color: #e4eddf; background: #24473f; font-size: 10px; }
+    .auth-art span:nth-child(2) { color: var(--green); background: var(--lime); }
+    .auth-foot { color: #a9bbb2; font-size: 9px; }
+    .auth-panel { display: grid; place-items: center; padding: 32px; }
+    .auth-card { width: min(390px, 100%); padding: 30px; border: 1px solid #e6e9e1; border-radius: 8px; background: white; box-shadow: 0 14px 40px #1d29250d; }
+    .auth-card h2 { margin: 0; font-size: 20px; }
+    .auth-subtitle { margin: 7px 0 20px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .setup-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px; color: #929b95; font-size: 9px; }
+    .setup-divider::before, .setup-divider::after { height: 1px; flex: 1; background: var(--line); content: ""; }
+    .auth-form { display: grid; gap: 12px; margin-top: 19px; }
+    .auth-form label { display: grid; gap: 6px; color: #59665e; font-size: 9px; font-weight: 600; }
+    .auth-form input { width: 100%; height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; font-size: 10px; }
+    .auth-form input:focus { border-color: #87a78e; }
+    .auth-submit { min-height: 39px; margin-top: 3px; border: 0; border-radius: 5px; color: white; background: var(--green); font-size: 10px; font-weight: 700; }
+    .auth-submit:disabled { cursor: wait; opacity: .65; }
+    .auth-message { padding: 9px 10px; border-radius: 5px; color: #8d483b; background: var(--coral-soft); font-size: 9px; line-height: 1.6; }
+    .auth-message.success { color: #416347; background: var(--green-soft); }
+    .auth-config { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: #78827d; font-size: 9px; line-height: 1.7; }
+    .auth-config code { color: #44524b; }
+    .auth-config a { color: #527b65; }
+    .workspace-name { overflow: hidden; max-width: 170px; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-menu { display: none; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1050px) {
+      .main { padding-right: 22px; padding-left: 22px; }
+      .content-grid { grid-template-columns: minmax(0, 1.4fr) minmax(225px, .9fr); }
+      .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lower-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .auth-screen { grid-template-columns: 1fr; }
+      .auth-visual { display: none; }
+      .auth-panel { min-height: 100vh; padding: 20px; }
+      .auth-card { padding: 24px; }
+      .app { display: block; }
+      .sidebar { position: fixed; z-index: 12; inset: 0 auto 0 0; width: 238px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 15px 0 35px #0e241b22; }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 0 16px 32px; }
+      .mobile-menu { display: grid; }
+      .topbar { min-height: 59px; }
+      .today-label { display: none; }
+      .page-heading { align-items: start; flex-direction: column; padding: 21px 0 15px; }
+      .page-heading h1 { font-size: 20px; }
+      .heading-actions { width: 100%; }
+      .heading-actions .button { flex: 1; }
+      .content-grid { grid-template-columns: 1fr; }
+      .week-grid { grid-template-columns: 49px repeat(5, minmax(39px, 1fr)); padding-right: 8px; padding-left: 8px; }
+      .task-row { grid-template-columns: 18px minmax(0, 1fr) 64px; gap: 7px; }
+      .task-row .assignee { display: none; }
+      .due { font-size: 7px; }
+      .full-task-list .task-row { grid-template-columns: 18px minmax(0, 1fr) 64px; padding-right: 10px; padding-left: 10px; }
+      .full-task-list .task-row .priority { display: none; }
+      .list-head { grid-template-columns: 18px minmax(0, 1fr) 64px; padding-right: 10px; padding-left: 10px; }
+      .list-head span:nth-child(3), .list-head span:nth-child(4) { display: none; }
+      .member-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 430px) {
+      .overview-grid { gap: 8px; }
+      .metric { min-height: 96px; padding: 12px; }
+      .metric-value { font-size: 21px; }
+      .member-cards { grid-template-columns: 1fr; }
+      .week-controls { font-size: 8px; }
+      .week-grid { grid-template-columns: 41px repeat(5, minmax(35px, 1fr)); }
+      .schedule-block { font-size: 6px; }
+      .search-input { width: 120px; }
+      .filter-button { padding: 6px; }
+      .timeline-row { grid-template-columns: 67px 1fr; gap: 7px; padding: 10px 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <section class="auth-screen" id="auth-screen" hidden aria-label="เริ่มต้นโปรเจกต์"></section>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">↗</div><div class="brand-name">GroupFlow<span>TEAM WORKSPACE</span></div></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="workspace-switch" type="button" data-action="workspace-menu"><strong class="workspace-name" id="workspace-name">กำลังโหลด...</strong><span>⌄</span></button>
+      <nav class="nav" aria-label="เมนูหลัก">
+        <button class="active" data-view="overview"><span class="nav-icon">▦</span>ภาพรวม</button>
+        <button data-view="tasks"><span class="nav-icon">☑</span>งานทั้งหมด<span class="nav-count" id="nav-task-count">0</span></button>
+        <button data-view="members"><span class="nav-icon">♧</span>สมาชิก</button>
+        <button data-view="timeline"><span class="nav-icon">◷</span>ตารางเวลา</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="week-card"><div class="eyebrow">กำหนดส่งถัดไป</div><strong>นำเสนอโครงงาน</strong><p><span id="deadline-label"></span> · <span id="deadline-count"></span><br>ความคืบหน้ารวม 68%</p></div>
+      <div class="user-chip"><div class="user-avatar" id="user-avatar">?</div><div><strong id="user-name">กำลังโหลด...</strong><small id="user-role">สมาชิกในกลุ่ม</small></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="เปิดเมนู">☰</button><div class="breadcrumbs">Workspace <span style="padding:0 6px;color:#c0c6c1">/</span><strong id="breadcrumb">ภาพรวม</strong></div></div>
+        <div class="top-actions"><span class="today-label" id="today-label"></span><button class="icon-button" id="notify-button" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">♧<i class="notify-dot"></i></button><button class="icon-button" id="profile-button" aria-label="แก้ไขชื่อ" title="แก้ไขชื่อ">พ</button></div>
+      </header>
+      <section id="page-content" aria-live="polite"></section>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <script type="module">
+    import { createClient } from '@supabase/supabase-js';
+    const config = import.meta.env;
+    const supabase = config.VITE_SUPABASE_URL && config.VITE_SUPABASE_ANON_KEY
+      ? createClient(config.VITE_SUPABASE_URL, config.VITE_SUPABASE_ANON_KEY)
+      : null;
+    const authScreen = document.querySelector('#auth-screen');
+    const app = document.querySelector('.app');
+    app.hidden = true;
+    let currentUser = null;
+    let currentName = '';
+    let currentWorkspace = null;
+    let workspaceMemberships = [];
+    let people = [];
+    let tasks = [];
+    let timeEntries = [];
+    let activeTimer = null;
+    let realtimeChannel = null;
+    let activeBootUserId = null;
+    const workspaceKey = (userId) => `groupflow-workspace-${userId}`;
+    const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const dayOffset = (offset) => { const date = new Date(); date.setDate(date.getDate() + offset); return dateKey(date); };
+    let activeView = 'overview';
+    let taskFilter = 'ทั้งหมด';
+    let searchQuery = '';
+    let weekOffset = 0;
+    const page = document.querySelector('#page-content');
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const person = (id) => people.find((member) => member.id === id || member.name === id);
+    const formatDate = (date) => new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(date + 'T12:00:00'));
+    const formatTime = (seconds) => `${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    const entrySeconds = (entry) => Math.max(0, Math.floor(((entry.ended_at ? new Date(entry.ended_at).getTime() : Date.now()) - new Date(entry.started_at).getTime()) / 1000));
+    const elapsedFor = (task) => timeEntries.filter((entry) => entry.task_id === task.id).reduce((sum, entry) => sum + entrySeconds(entry), 0);
+    const priorityClass = (priority) => priority === 'สูง' ? 'high' : priority === 'กลาง' ? 'medium' : 'low';
+    const getStats = () => {
+      const completed = tasks.filter((task) => task.done).length;
+      const activeHours = timeEntries.reduce((sum, entry) => sum + entrySeconds(entry), 0) / 3600;
+      const remainingHours = tasks.filter((task) => !task.done).reduce((sum, task) => sum + Number(task.hours || 0), 0);
+      return { completed, total: tasks.length, activeHours, remainingHours };
+    };
+    const avatar = (name, small = false) => {
+      const member = person(name);
+      if (!member) return '<span class="mini-avatar" aria-hidden="true">?</span>';
+      return `<span class="mini-avatar ${member.color}" aria-hidden="true">${escapeHtml(member.initials)}</span>`;
+    };
+    const memberName = (task) => person(task.assigneeId)?.name || 'ยังไม่มอบหมาย';
+    const taskRow = (task, full = false) => {
+      const member = person(task.assigneeId);
+      const timer = timeEntries.some((entry) => entry.task_id === task.id && !entry.ended_at);
+      const due = formatDate(task.due);
+      return `<div class="task-row ${full ? 'full-task-list' : ''}" data-task-row="${task.id}">
+        <button class="check-task ${task.done ? 'done' : ''}" data-toggle-task="${task.id}" aria-label="${task.done ? 'ทำเครื่องหมายว่ายังไม่เสร็จ' : 'ทำเครื่องหมายว่าเสร็จแล้ว'}">${task.done ? '✓' : ''}</button>
+        <div class="task-main"><div class="task-name ${task.done ? 'done-text' : ''}">${escapeHtml(task.title)}</div><div class="task-meta"><span>${escapeHtml(task.category || 'ทั่วไป')}</span><span>·</span><span>${Number(task.hours || 0)} ชม.</span>${timer ? '<span style="color:#bc5844">· กำลังจับเวลา</span>' : ''}</div></div>
+        <span class="priority ${priorityClass(task.priority)}">${escapeHtml(task.priority)}</span>
+        <span class="assignee">${member ? `${avatar(member.id)}${escapeHtml(member.name.split(' ')[0])}` : 'ยังไม่มอบหมาย'}</span>
+        <span class="due ${!task.done && task.due < dayOffset(0) ? 'overdue' : ''}">${due}</span>
+      </div>`;
+    };
+    const renderHeading = (title, subtitle, action = true) => `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="heading-actions"><button class="button" data-action="invite">♧ &nbsp;เชิญสมาชิก</button>${action ? '<button class="button primary" data-action="new-task"><span class="plus">+</span> เพิ่มงานใหม่</button>' : ''}</div></div>`;
+    const renderOverview = () => {
+      const stats = getStats();
+      const openCount = tasks.length - stats.completed;
+      const taskPreview = tasks.filter((task) => !task.done).slice(0, 4);
+      const hoursLabel = stats.activeHours < 1 ? `${Math.round(stats.activeHours * 60)} นาที` : `${stats.activeHours.toFixed(1)} ชม.`;
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+      const dailyHours = Array.from({ length: 5 }, (_, index) => {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + index);
+        return timeEntries.filter((entry) => dateKey(new Date(entry.started_at)) === dateKey(day)).reduce((sum, entry) => sum + entrySeconds(entry) / 3600, 0);
+      });
+      const maxDailyHours = Math.max(...dailyHours, 1);
+      const userName = currentName || 'สมาชิก';
+      return `${renderHeading(`สวัสดี, ${escapeHtml(userName)} 👋`, 'นี่คือภาพรวมความคืบหน้าของกลุ่มในสัปดาห์นี้')}
+      <div class="overview-grid">
+        <article class="metric"><div class="metric-top"><span>งานทั้งหมด</span><span class="metric-icon">☷</span></div><div class="metric-value">${stats.total}</div><div class="metric-foot"><strong>${openCount} งาน</strong> กำลังดำเนินการ</div></article>
+        <article class="metric"><div class="metric-top"><span>เสร็จแล้ว</span><span class="metric-icon">✓</span></div><div class="metric-value">${stats.completed}<span style="font-size:13px;color:#8b958e;font-weight:500"> / ${stats.total}</span></div><div class="metric-foot"><strong>${stats.total ? Math.round(stats.completed / stats.total * 100) : 0}%</strong> ของงานทั้งหมด</div></article>
+        <article class="metric"><div class="metric-top"><span>เวลาที่ใช้ไป</span><span class="metric-icon">◷</span></div><div class="metric-value">${hoursLabel}</div><div class="metric-foot">รวมเวลาที่จับจากทุกงาน</div></article>
+        <article class="metric"><div class="metric-top"><span>เวลาที่ต้องใช้</span><span class="metric-icon">⌁</span></div><div class="metric-value">${stats.remainingHours}<span style="font-size:13px;color:#8b958e;font-weight:500"> ชม.</span></div><div class="metric-foot">ประมาณการจากงานที่ยังไม่เสร็จ</div></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">งานที่กำลังดำเนินการ</h2><p class="panel-subtitle">งานที่ต้องโฟกัสในช่วงนี้</p></div><button class="text-button" data-view-link="tasks">ดูงานทั้งหมด →</button></div><div class="task-list">${taskPreview.length ? taskPreview.map((task) => taskRow(task)).join('') : '<div class="empty-state">ไม่มีงานค้างแล้ว เยี่ยมมาก!</div>'}</div></section>
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">ภาระงานสมาชิก</h2><p class="panel-subtitle">ชั่วโมงที่คาดว่าจะใช้ในสัปดาห์นี้</p></div><button class="text-button" data-view-link="members">ดูทีม →</button></div><div class="team-list">${people.map((member) => { const hours = tasks.filter((task) => task.assigneeId === member.id && !task.done).reduce((sum, task) => sum + Number(task.hours || 0), 0); const percent = Math.min(100, Math.round(hours / 14 * 100)); return `<div class="member-row">${avatar(member.id)}<div><div class="member-name">${escapeHtml(member.name)}</div><div class="member-role">${escapeHtml(member.role)}</div></div><div class="member-hours">${hours} ชม.<small> / 14 ชม.</small></div><div class="capacity"><span class="${percent > 80 ? 'busy' : ''}" style="width:${percent}%"></span></div></div>`; }).join('')}</div></section>
+      </div>
+      <section class="panel time-panel"><div class="panel-head"><div><h2 class="panel-title">ตารางงานกลุ่ม</h2><p class="panel-subtitle">นัดหมายและกำหนดส่งของสัปดาห์นี้</p></div><div class="week-controls"><button data-week="-1" aria-label="สัปดาห์ก่อน">‹</button><span id="week-label">15 – 19 ก.ย. 2026</span><button data-week="1" aria-label="สัปดาห์ถัดไป">›</button></div></div><div class="week-grid" id="week-grid"></div></section>
+      <div class="lower-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">เวลาทำงานรายวัน</h2><p class="panel-subtitle">เวลาที่บันทึกในแต่ละวัน · สัปดาห์นี้</p></div><span class="focus-tag">ชั่วโมง</span></div><div class="workload-body">${dailyHours.map((hours, index) => `<div class="workload-day"><div class="bar-track"><div class="bar-fill" style="height:${hours / maxDailyHours * 100}%"></div></div>${['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.'][index]}</div>`).join('')}</div></section>
+        <section class="panel focus-box"><div class="focus-top"><h3>โฟกัสของฉัน</h3><span class="focus-tag">${activeTimer ? 'กำลังจับเวลา' : 'พร้อมเริ่ม'}</span></div><p>${activeTimer ? `กำลังทำ: ${escapeHtml(tasks.find((task) => task.id === activeTimer.task_id)?.title || 'งานของคุณ')}` : 'เลือกงานแล้วเริ่มจับเวลา เพื่อบันทึกเวลาทำงานจริงของสมาชิก'}</p><div class="focus-timer"><span class="focus-clock" id="focus-clock">${activeTimer ? formatTime(elapsedFor(tasks.find((task) => task.id === activeTimer.task_id) || { id: '' })) : '00:00:00'}</span><button class="timer-button ${activeTimer ? 'running' : ''}" data-action="${activeTimer ? 'stop-timer' : 'start-timer'}">${activeTimer ? '■ หยุดเวลา' : '▶ เริ่มจับเวลา'}</button></div></section></div>`;
+    };
+    const renderTasks = () => {
+      const filtered = tasks.filter((task) => {
+        const statusMatch = taskFilter === 'ทั้งหมด' || (taskFilter === 'กำลังทำ' && !task.done) || (taskFilter === 'เสร็จแล้ว' && task.done);
+        return statusMatch && `${task.title} ${task.category} ${memberName(task)}`.toLowerCase().includes(searchQuery.toLowerCase());
+      });
+      return `${renderHeading('งานทั้งหมด', `ติดตามงานและเวลาของสมาชิก · ${tasks.length} งาน`)}
+        <div class="view-toolbar"><div class="filter-group">${['ทั้งหมด', 'กำลังทำ', 'เสร็จแล้ว'].map((filter) => `<button class="filter-button ${taskFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter}</button>`).join('')}</div><input class="search-input" id="task-search" type="search" placeholder="ค้นหาชื่องาน..." value="${escapeHtml(searchQuery)}" aria-label="ค้นหางาน"></div>
+        <section class="panel full-task-list"><div class="list-head"><span></span><span>ชื่องาน</span><span>ความสำคัญ</span><span>ผู้รับผิดชอบ</span><span style="text-align:right">กำหนดส่ง</span></div>${filtered.length ? filtered.map((task) => taskRow(task, true)).join('') : '<div class="empty-state">ไม่พบงานที่ตรงกับการค้นหา</div>'}</section>`;
+    };
+    const renderMembers = () => `${renderHeading('สมาชิกในกลุ่ม', 'ภาพรวมงานที่รับผิดชอบและเวลาที่ใช้')}
+      <div class="member-cards">${people.map((member) => { const assigned = tasks.filter((task) => task.assigneeId === member.id); const completed = assigned.filter((task) => task.done).length; const seconds = timeEntries.filter((entry) => entry.user_id === member.id).reduce((sum, entry) => sum + entrySeconds(entry), 0); const estimate = assigned.filter((task) => !task.done).reduce((sum, task) => sum + Number(task.hours || 0), 0); const percent = Math.min(100, Math.round(estimate / 14 * 100)); return `<article class="member-card"><div class="member-card-top">${avatar(member.id)}<div><h3>${escapeHtml(member.name)}</h3><p>${escapeHtml(member.role)}</p></div></div><div class="member-stats"><span>งานเสร็จ <strong>${completed}/${assigned.length}</strong></span><span>เวลาที่บันทึก <strong>${(seconds / 3600).toFixed(1)} ชม.</strong></span></div><div class="capacity"><span class="${percent > 80 ? 'busy' : ''}" style="width:${percent}%"></span></div><div class="member-stats" style="margin-bottom:0"><span>งานที่ยังเหลือ</span><span><strong>${estimate} ชม.</strong></span></div></article>`; }).join('')}</div>`;
+    const renderTimeline = () => {
+      const dates = [...new Set(tasks.map((task) => task.due))].sort();
+      return `${renderHeading('ตารางเวลา', 'กำหนดส่งงานเรียงตามวัน เพื่อให้เห็นจังหวะของทั้งกลุ่ม')}
+        <section class="panel timeline-view">${dates.length ? dates.map((date) => { const dueTasks = tasks.filter((task) => task.due === date); const dateLabel = new Intl.DateTimeFormat('th-TH', { weekday: 'long' }).format(new Date(date + 'T12:00:00')); return `<div class="timeline-row"><div class="timeline-date">${dateLabel}<strong>${formatDate(date)}</strong></div><div class="timeline-events">${dueTasks.map((task, index) => `<div class="timeline-event ${index % 3 === 1 ? 'coral' : index % 3 === 2 ? 'blue' : ''}">${escapeHtml(task.title)} · ${escapeHtml(person(task.assigneeId)?.initials || '?')}${task.done ? ' ✓' : ''}</div>`).join('')}</div></div>`; }).join('') : '<div class="empty-state">ยังไม่มีกำหนดส่ง</div>'}</section>`;
+    };
+    const renderWeek = () => {
+      const grid = document.querySelector('#week-grid');
+      if (!grid) return;
+      const base = new Date();
+      base.setDate(base.getDate() + weekOffset * 7);
+      const start = new Date(base);
+      start.setDate(base.getDate() - ((base.getDay() + 6) % 7));
+      const days = Array.from({ length: 5 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
+      document.querySelector('#week-label').textContent = `${days[0].getDate()} – ${days[4].getDate()} ${new Intl.DateTimeFormat('th-TH', { month: 'short', year: 'numeric' }).format(days[4])}`;
+      const dayNames = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.'];
+      const cells = ['<div class="week-cell day"></div>', ...days.map((day) => `<div class="week-cell day ${weekOffset === 0 && day.toDateString() === new Date().toDateString() ? 'today' : ''}">${dayNames[(day.getDay() + 6) % 7]} ${day.getDate()}</div>`)].join('');
+      grid.innerHTML = cells + Array.from({ length: 4 }, (_, slotIndex) => `<div class="week-cell time">${slotIndex === 0 ? 'กำหนดส่ง' : ''}</div>${days.map((day) => { const dueTasks = tasks.filter((task) => task.due === dateKey(day)); const task = dueTasks[slotIndex]; const color = task?.priority === 'สูง' ? 'coral' : task?.priority === 'กลาง' ? 'blue' : ''; return `<div class="week-cell">${task ? `<div class="schedule-block ${color}"><span>${escapeHtml(task.title)}</span></div>` : ''}</div>`; }).join('')}`).join('');
+    };
+    const viewTitles = { overview: 'ภาพรวม', tasks: 'งานทั้งหมด', members: 'สมาชิก', timeline: 'ตารางเวลา' };
+    const render = () => {
+      page.innerHTML = activeView === 'overview' ? renderOverview() : activeView === 'tasks' ? renderTasks() : activeView === 'members' ? renderMembers() : renderTimeline();
+      document.querySelector('#breadcrumb').textContent = viewTitles[activeView];
+      document.querySelector('#nav-task-count').textContent = tasks.length;
+      document.querySelectorAll('.nav button').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
+      renderWeek();
+    };
+    const showToast = (message) => {
+      const root = document.querySelector('#toast-root');
+      root.innerHTML = `<div class="toast">${escapeHtml(message)}</div>`;
+      setTimeout(() => { root.innerHTML = ''; }, 2600);
+    };
+    const renderSetup = (message = '', success = false) => {
+      app.hidden = true;
+      authScreen.hidden = false;
+      authScreen.innerHTML = `<div class="auth-visual"><div class="auth-brand"><span class="brand-mark">↗</span>GroupFlow</div><div class="auth-copy"><span class="auth-kicker">เริ่มต้นได้ในไม่กี่วินาที</span><h1>ชวนเพื่อน<br>มาทำงานกลุ่ม</h1><p>สร้างโปรเจกต์ รับโค้ดเชิญ แล้วแบ่งงานและจัดการเวลาของสมาชิกในที่เดียว</p><div class="auth-art"><span>ใส่ชื่อ</span><span>สร้างโปรเจกต์</span><span>แชร์โค้ด</span></div></div><div class="auth-foot">GroupFlow · พื้นที่ทำงานของทีม</div></div><div class="auth-panel"><section class="auth-card"><h2>สร้างหรือเข้าร่วมโปรเจกต์</h2><p class="auth-subtitle">ใส่ชื่อที่เพื่อนจะเห็น แล้วสร้างกลุ่มใหม่หรือเข้าร่วมด้วยโค้ด</p>${message ? `<div class="auth-message ${success ? 'success' : ''}" role="status">${escapeHtml(message)}</div>` : ''}<label class="field">ชื่อของคุณ<input id="setup-name" name="full_name" autocomplete="name" required maxlength="80" value="${escapeHtml(currentName === 'สมาชิก' ? '' : currentName)}" placeholder="เช่น พิมพ์ชนก"></label><button class="auth-submit" type="button" data-action="create-workspace" ${supabase && currentUser ? '' : 'disabled'}>สร้างโปรเจกต์กลุ่ม</button><div class="setup-divider">หรือเข้าร่วมโปรเจกต์</div><form id="setup-join-form" class="auth-form"><label>โค้ดเข้าร่วม<input name="invite_code" required maxlength="20" autocomplete="off" placeholder="กรอกรหัสจากเพื่อน"></label><button class="button primary" type="submit" ${supabase && currentUser ? '' : 'disabled'}>เข้าร่วมกลุ่ม</button></form>${supabase ? '<div class="auth-config">ข้อมูลสมาชิกและโปรเจกต์จะบันทึกใน Supabase</div>' : '<div class="auth-config">ยังไม่ได้ตั้งค่า Supabase กรุณาคัดลอก <code>.env.example</code> เป็น <code>.env.local</code> แล้วใส่ URL และ anon key</div>'}</section></div>`;
+    };
+    const updateSidebar = () => {
+      document.querySelector('#workspace-name').textContent = currentWorkspace?.name || 'Workspace';
+      document.querySelector('#user-name').textContent = currentName || 'สมาชิก';
+      document.querySelector('#user-avatar').textContent = (currentName || '?').slice(0, 1).toUpperCase();
+      document.querySelector('#profile-button').textContent = (currentName || '?').slice(0, 1).toUpperCase();
+      document.querySelector('#user-role').textContent = workspaceMemberships.find((item) => item.id === currentWorkspace?.id)?.role === 'owner' ? 'หัวหน้ากลุ่ม' : 'สมาชิกในกลุ่ม';
+      const nextTask = tasks.filter((task) => !task.done).sort((a, b) => a.due.localeCompare(b.due))[0];
+      document.querySelector('.week-card strong').textContent = nextTask?.title || 'ยังไม่มีกำหนดส่ง';
+      if (nextTask) {
+        const remaining = Math.ceil((new Date(`${nextTask.due}T23:59:59`) - new Date()) / 86400000);
+        document.querySelector('#deadline-label').textContent = formatDate(nextTask.due);
+        document.querySelector('#deadline-count').textContent = remaining < 0 ? `เลยกำหนด ${Math.abs(remaining)} วัน` : remaining === 0 ? 'กำหนดส่งวันนี้' : `เหลืออีก ${remaining} วัน`;
+      } else {
+        document.querySelector('#deadline-label').textContent = '';
+        document.querySelector('#deadline-count').textContent = '';
+      }
+    };
+    const loadWorkspaces = async () => {
+      const { data, error } = await supabase.from('workspace_members').select('workspace_id, role, workspaces(id, name)').eq('user_id', currentUser.id);
+      if (error) throw error;
+      workspaceMemberships = (data || []).map((row) => ({ id: row.workspace_id, name: row.workspaces?.name || 'Workspace', role: row.role }));
+      if (!workspaceMemberships.length) {
+        currentWorkspace = null;
+        return false;
+      }
+      const savedId = localStorage.getItem(workspaceKey(currentUser.id));
+      currentWorkspace = workspaceMemberships.find((item) => item.id === savedId) || workspaceMemberships[0];
+      localStorage.setItem(workspaceKey(currentUser.id), currentWorkspace.id);
+      return true;
+    };
+    const loadWorkspaceData = async () => {
+      if (!currentWorkspace) return;
+      const [memberResult, taskResult] = await Promise.all([
+        supabase.from('workspace_members').select('user_id, role, profiles(full_name)').eq('workspace_id', currentWorkspace.id),
+        supabase.from('tasks').select('id, title, category, assignee_id, due_date, estimate_hours, priority, status').eq('workspace_id', currentWorkspace.id).order('due_date', { ascending: true })
+      ]);
+      if (memberResult.error) throw memberResult.error;
+      if (taskResult.error) throw taskResult.error;
+      people = (memberResult.data || []).map((row, index) => {
+        const name = row.profiles?.full_name || 'สมาชิก';
+        return { id: row.user_id, name, role: row.role === 'owner' ? 'หัวหน้ากลุ่ม' : 'สมาชิก', initials: name.slice(0, 1), color: ['rose', 'blue', 'lime', 'lavender'][index % 4] };
+      });
+      currentName = people.find((member) => member.id === currentUser.id)?.name || currentName;
+      const taskIds = (taskResult.data || []).map((task) => task.id);
+      if (taskIds.length) {
+        const { data, error } = await supabase.from('time_entries').select('id, task_id, user_id, started_at, ended_at').in('task_id', taskIds);
+        if (error) throw error;
+        timeEntries = data || [];
+      } else {
+        timeEntries = [];
+      }
+      tasks = (taskResult.data || []).map((task) => ({ id: task.id, title: task.title, category: task.category, assigneeId: task.assignee_id, due: task.due_date, hours: Number(task.estimate_hours), priority: task.priority, done: task.status === 'done' }));
+      activeTimer = timeEntries.find((entry) => entry.user_id === currentUser.id && !entry.ended_at) || null;
+      updateSidebar();
+      render();
+    };
+    const subscribeToWorkspace = () => {
+      if (realtimeChannel) supabase.removeChannel(realtimeChannel);
+      realtimeChannel = supabase.channel(`workspace-${currentWorkspace.id}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter: `workspace_id=eq.${currentWorkspace.id}` }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'time_entries' }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
+        .subscribe();
+    };
+    const startSession = async (session) => {
+      if (!session) {
+        activeBootUserId = null;
+        currentUser = null;
+        currentWorkspace = null;
+        workspaceMemberships = [];
+        people = [];
+        tasks = [];
+        timeEntries = [];
+        activeTimer = null;
+        if (realtimeChannel) supabase?.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+        renderSetup();
+        return;
+      }
+      if (activeBootUserId === session.user.id) return;
+      activeBootUserId = session.user.id;
+      currentUser = session.user;
+      try {
+        const hasWorkspace = await loadWorkspaces();
+        if (!hasWorkspace) {
+          const { data, error } = await supabase.from('profiles').select('full_name').eq('id', currentUser.id).maybeSingle();
+          if (error) throw error;
+          currentName = data?.full_name === 'สมาชิก' ? '' : data?.full_name || currentName;
+          renderSetup();
+          return;
+        }
+        authScreen.hidden = true;
+        app.hidden = false;
+        await loadWorkspaceData();
+        subscribeToWorkspace();
+      } catch (error) {
+        activeBootUserId = null;
+        renderSetup(`เชื่อมต่อข้อมูลไม่สำเร็จ: ${error.message} กรุณาตรวจ schema และนโยบาย RLS`);
+      }
+    };
+    const openWorkspaceModal = () => {
+      const root = document.querySelector('#modal-root');
+      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><section class="modal"><div class="modal-head"><div><h2>พื้นที่ทำงาน</h2><p>เลือกทีมเดิมหรือเข้าร่วมทีมด้วยรหัสเชิญ</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="team-list" style="padding:0">${workspaceMemberships.map((item) => `<button class="button" style="width:100%;justify-content:space-between;margin-bottom:7px" data-select-workspace="${item.id}">${escapeHtml(item.name)}${item.id === currentWorkspace.id ? ' · กำลังใช้งาน' : ''}</button>`).join('')}</div><form id="join-workspace-form" class="auth-form"><label>รหัสเชิญ<input name="invite_code" required maxlength="20" autocomplete="off" placeholder="เช่น 12AB34CD56EF"></label><button class="button primary" type="submit">เข้าร่วมทีม</button></form></section></div>`;
+    };
+    const openInviteModal = (inviteCode = '') => {
+      document.querySelector('#modal-root').innerHTML = `<div class="modal-backdrop" data-dismiss-modal><section class="modal"><div class="modal-head"><div><h2>เชิญสมาชิกเข้าทีม</h2><p>แชร์รหัสนี้ให้เพื่อนเข้าร่วมโปรเจกต์</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div id="invite-content">${inviteCode ? `<label class="field">โค้ดเข้าร่วม<input id="invite-code" readonly value="${escapeHtml(inviteCode)}"></label><button class="button" style="margin-top:12px" data-action="copy-invite">คัดลอกโค้ด</button>` : '<button class="button primary" data-action="create-invite">สร้างโค้ดเชิญ</button>'}</div></section></div>`;
+    };
+    const openTaskModal = () => {
+      const root = document.querySelector('#modal-root');
+      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><form class="modal" id="task-form"><div class="modal-head"><div><h2>เพิ่มงานใหม่</h2><p>แบ่งงานให้สมาชิกและกำหนดเวลาที่ต้องใช้</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="form-grid"><div class="field full"><label for="task-title">ชื่องาน</label><input id="task-title" name="title" required maxlength="90" placeholder="เช่น ทำแบบสอบถามความพึงพอใจ"></div><div class="field"><label for="task-assignee">ผู้รับผิดชอบ</label><select id="task-assignee" name="assignee"><option value="">ยังไม่มอบหมาย</option>${people.map((member) => `<option value="${member.id}">${escapeHtml(member.name)}</option>`).join('')}</select></div><div class="field"><label for="task-category">หมวดงาน</label><select id="task-category" name="category"><option>วางแผน</option><option>วิจัย</option><option>ออกแบบ</option><option>เอกสาร</option><option>นำเสนอ</option><option>ทั่วไป</option></select></div><div class="field"><label for="task-due">กำหนดส่ง</label><input id="task-due" name="due" type="date" required value="${dayOffset(2)}"></div><div class="field"><label for="task-hours">เวลาประมาณ (ชั่วโมง)</label><input id="task-hours" name="hours" type="number" min="0.5" max="100" step="0.5" value="2" required></div><div class="field full"><label for="task-priority">ความสำคัญ</label><select id="task-priority" name="priority"><option>กลาง</option><option>สูง</option><option>ต่ำ</option></select></div></div><div class="modal-actions"><button class="button" type="button" data-dismiss-modal>ยกเลิก</button><button class="button primary" type="submit">สร้างงาน</button></div></form></div>`;
+      document.querySelector('#task-title').focus();
+    };
+    const toggleTimer = async (taskId) => {
+      if (activeTimer) {
+        const { error } = await supabase.from('time_entries').update({ ended_at: new Date().toISOString() }).eq('id', activeTimer.id).eq('user_id', currentUser.id);
+        if (error) return showToast(error.message);
+        await loadWorkspaceData();
+        showToast('บันทึกเวลาทำงานแล้ว');
+        return;
+      }
+      const task = tasks.find((item) => item.id === taskId) || tasks.find((item) => !item.done);
+      if (!task) return showToast('ยังไม่มีงานที่กำลังดำเนินการ');
+      const { error } = await supabase.from('time_entries').insert({ task_id: task.id, user_id: currentUser.id, started_at: new Date().toISOString() });
+      if (error) return showToast(error.message);
+      await loadWorkspaceData();
+      showToast(`เริ่มจับเวลา: ${task.title}`);
+    };
+    const saveDisplayName = async (name) => {
+      const { data, error } = await supabase.rpc('set_display_name', { p_full_name: name.trim() });
+      if (error) throw error;
+      currentName = data;
+      return currentName;
+    };
+    const createWorkspace = async () => {
+      const name = document.querySelector('#setup-name')?.value.trim();
+      if (!name) return showToast('กรุณาใส่ชื่อของคุณก่อน');
+      try {
+        await saveDisplayName(name);
+        const { data: workspaceId, error } = await supabase.rpc('create_workspace', { p_name: `โปรเจกต์ของ ${name}` });
+        if (error) throw error;
+        localStorage.setItem(workspaceKey(currentUser.id), workspaceId);
+        await loadWorkspaces();
+        authScreen.hidden = true;
+        app.hidden = false;
+        await loadWorkspaceData();
+        subscribeToWorkspace();
+        const inviteCode = crypto.randomUUID().replaceAll('-', '').slice(0, 20).toUpperCase();
+        const inviteResult = await supabase.rpc('create_workspace_invite', { p_workspace_id: workspaceId, p_code: inviteCode });
+        openInviteModal(inviteResult.error ? '' : inviteResult.data || inviteCode);
+        if (inviteResult.error) showToast(`สร้างโปรเจกต์แล้ว แต่สร้างโค้ดเชิญไม่สำเร็จ: ${inviteResult.error.message}`);
+      } catch (error) {
+        renderSetup(error.message);
+      }
+    };
+    const openRenameModal = () => {
+      document.querySelector('#modal-root').innerHTML = `<div class="modal-backdrop" data-dismiss-modal><form class="modal" id="rename-form"><div class="modal-head"><div><h2>แก้ไขชื่อสมาชิก</h2><p>ชื่อที่เพื่อนเห็นในโปรเจกต์</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="field"><label for="rename-input">ชื่อ</label><input id="rename-input" name="full_name" maxlength="80" required value="${escapeHtml(currentName)}"></div><div class="modal-actions"><button class="button" type="button" data-dismiss-modal>ยกเลิก</button><button class="button primary" type="submit">บันทึกชื่อ</button></div></form></div>`;
+      document.querySelector('#rename-input').focus();
+    };
+    document.addEventListener('click', async (event) => {
+      const viewButton = event.target.closest('[data-view]');
+      if (viewButton) { activeView = viewButton.dataset.view; document.querySelector('#sidebar').classList.remove('open'); render(); }
+      const viewLink = event.target.closest('[data-view-link]');
+      if (viewLink) { activeView = viewLink.dataset.viewLink; render(); }
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'new-task') openTaskModal();
+      if (action === 'create-workspace') await createWorkspace();
+      if (action === 'start-timer' || action === 'stop-timer') await toggleTimer();
+      if (action === 'invite') openInviteModal();
+      if (action === 'workspace-menu') openWorkspaceModal();
+      if (action === 'create-invite') {
+        const inviteCode = crypto.randomUUID().replaceAll('-', '').slice(0, 20).toUpperCase();
+        const { data, error } = await supabase.rpc('create_workspace_invite', { p_workspace_id: currentWorkspace.id, p_code: inviteCode });
+        if (error) return showToast(error.message);
+        const code = data || inviteCode;
+        document.querySelector('#invite-content').innerHTML = `<label class="field">รหัสเชิญ<input id="invite-code" readonly value="${escapeHtml(code)}"></label><button class="button" style="margin-top:12px" data-action="copy-invite">คัดลอกรหัส</button>`;
+      }
+      if (action === 'copy-invite') { await navigator.clipboard.writeText(document.querySelector('#invite-code').value); showToast('คัดลอกรหัสเชิญแล้ว'); }
+      const workspaceChoice = event.target.closest('[data-select-workspace]');
+      if (workspaceChoice) {
+        currentWorkspace = workspaceMemberships.find((item) => item.id === workspaceChoice.dataset.selectWorkspace);
+        localStorage.setItem(workspaceKey(currentUser.id), currentWorkspace.id);
+        document.querySelector('#modal-root').innerHTML = '';
+        await loadWorkspaceData();
+        subscribeToWorkspace();
+      }
+      const dismissTarget = event.target.closest('button[data-dismiss-modal], .modal-backdrop[data-dismiss-modal]');
+      if (dismissTarget && (dismissTarget.tagName === 'BUTTON' || event.target === dismissTarget)) document.querySelector('#modal-root').innerHTML = '';
+      const toggle = event.target.closest('[data-toggle-task]');
+      if (toggle) {
+        const task = tasks.find((item) => item.id === toggle.dataset.toggleTask);
+        if (task) {
+          const nextDone = !task.done;
+          if (nextDone && activeTimer?.task_id === task.id) {
+            const { error: timerError } = await supabase.from('time_entries').update({ ended_at: new Date().toISOString() }).eq('id', activeTimer.id).eq('user_id', currentUser.id);
+            if (timerError) return showToast(timerError.message);
+          }
+          const { error } = await supabase.from('tasks').update({ status: nextDone ? 'done' : 'todo' }).eq('id', task.id).eq('workspace_id', currentWorkspace.id);
+          if (error) return showToast(error.message);
+          await loadWorkspaceData();
+          showToast(nextDone ? 'ทำเครื่องหมายว่าเสร็จแล้ว' : 'ย้ายกลับไปงานที่กำลังทำ');
+        }
+      }
+      const filter = event.target.closest('[data-filter]');
+      if (filter) { taskFilter = filter.dataset.filter; render(); }
+      const week = event.target.closest('[data-week]');
+      if (week) { weekOffset += Number(week.dataset.week); renderWeek(); }
+      if (event.target.closest('#menu-toggle')) document.querySelector('#sidebar').classList.toggle('open');
+      if (event.target.closest('#notify-button')) showToast('ไม่มีการแจ้งเตือนใหม่');
+      if (event.target.closest('#profile-button')) openRenameModal();
+    });
+    document.addEventListener('input', (event) => {
+      if (event.target.id === 'task-search') { const position = event.target.selectionStart; searchQuery = event.target.value; render(); const input = document.querySelector('#task-search'); input.focus(); input.setSelectionRange(position, position); }
+    });
+    document.addEventListener('submit', async (event) => {
+      if (event.target.id === 'setup-join-form') {
+        event.preventDefault();
+        const code = new FormData(event.target).get('invite_code').trim().toUpperCase();
+        const name = document.querySelector('#setup-name').value.trim();
+        if (!name) return showToast('กรุณาใส่ชื่อของคุณก่อน');
+        try {
+          await saveDisplayName(name);
+          const { data: workspaceId, error } = await supabase.rpc('join_workspace_by_code', { p_code: code });
+          if (error) throw error;
+          localStorage.setItem(workspaceKey(currentUser.id), workspaceId);
+          await loadWorkspaces();
+          authScreen.hidden = true;
+          app.hidden = false;
+          await loadWorkspaceData();
+          subscribeToWorkspace();
+        } catch (error) {
+          renderSetup(error.message);
+        }
+      }
+      if (event.target.id === 'rename-form') {
+        event.preventDefault();
+        try {
+          await saveDisplayName(new FormData(event.target).get('full_name'));
+          document.querySelector('#modal-root').innerHTML = '';
+          await loadWorkspaceData();
+          showToast('บันทึกชื่อแล้ว');
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+      if (event.target.id === 'task-form') {
+        event.preventDefault();
+        const data = new FormData(event.target);
+        const { error } = await supabase.from('tasks').insert({
+          workspace_id: currentWorkspace.id,
+          title: data.get('title').trim(),
+          category: data.get('category'),
+          assignee_id: data.get('assignee') || null,
+          due_date: data.get('due'),
+          estimate_hours: Number(data.get('hours')),
+          priority: data.get('priority'),
+          status: 'todo',
+          created_by: currentUser.id
+        });
+        if (error) return showToast(error.message);
+        document.querySelector('#modal-root').innerHTML = '';
+        activeView = 'tasks';
+        await loadWorkspaceData();
+        showToast('เพิ่มงานใหม่แล้ว');
+      }
+      if (event.target.id === 'join-workspace-form') {
+        event.preventDefault();
+        const code = new FormData(event.target).get('invite_code').trim().toUpperCase();
+        const { data, error } = await supabase.rpc('join_workspace_by_code', { p_code: code });
+        if (error) return showToast(error.message);
+        localStorage.setItem(workspaceKey(currentUser.id), data);
+        await loadWorkspaces();
+        document.querySelector('#modal-root').innerHTML = '';
+        await loadWorkspaceData();
+        subscribeToWorkspace();
+        showToast('เข้าร่วม workspace แล้ว');
+      }
+    });
+    const now = new Date();
+    document.querySelector('#today-label').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }).format(now);
+    const daysToFriday = (5 - now.getDay() + 7) % 7;
+    const deadline = new Date(now);
+    deadline.setDate(now.getDate() + daysToFriday);
+    document.querySelector('#deadline-label').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'short' }).format(deadline);
+    document.querySelector('#deadline-count').textContent = daysToFriday ? `เหลืออีก ${daysToFriday} วัน` : 'กำหนดส่งวันนี้';
+    const initialize = async () => {
+      if (!supabase) return renderSetup();
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+          setTimeout(() => startSession(session), 0);
+        }
+      });
+      const { data, error } = await supabase.auth.getSession();
+      if (error) return renderSetup(error.message);
+      if (data.session) return startSession(data.session);
+      const { data: anonymousData, error: anonymousError } = await supabase.auth.signInAnonymously();
+      if (anonymousError) return renderSetup(`เริ่ม session ไม่สำเร็จ: ${anonymousError.message} กรุณาเปิด Anonymous Sign-Ins ใน Supabase`);
+      await startSession(anonymousData.session);
+    };
+    initialize();
+    setInterval(() => {
+      const clock = document.querySelector('#focus-clock');
+      if (clock && activeTimer) { const task = tasks.find((item) => item.id === activeTimer.task_id); if (task) clock.textContent = formatTime(elapsedFor(task)); }
+    }, 1000);
+  </script>
+</body>
+</html>
