@@ -5,7 +5,7 @@
 ## ตั้งค่า Supabase
 
 1. สร้าง Supabase project แล้วเปิด SQL Editor
-2. รันไฟล์ `supabase/schema.sql` หนึ่งครั้ง เพื่อสร้างตาราง, RLS, profile trigger และ RPC สำหรับสร้าง/เข้าร่วม workspace ด้วยโค้ด
+2. รันไฟล์ `supabase/schema.sql` เพื่อสร้างตาราง, RLS, profile trigger และ RPC สำหรับสร้าง/เข้าร่วม workspace ด้วยโค้ด หากอัปเกรดจาก schema รุ่นก่อน ให้รันซ้ำหนึ่งครั้ง; โค้ดเชิญเก่าที่ไม่ใช่ 6 ตัว A–Z/0–9 จะถูกยกเลิก
 3. ใน Authentication settings เปิด Anonymous Sign-Ins
 4. คัดลอก `.env.example` เป็น `.env.local` แล้วกรอก Project URL และ publishable/anon key ห้ามใส่ `service_role` key ในแอปหรือ GitHub Pages
 
@@ -19,7 +19,7 @@ npm run dev
 ## Deploy ด้วย GitHub Pages
 
 1. สร้าง GitHub repository แล้ว push branch `main`
-2. เพิ่ม repository Actions secrets ชื่อ `VITE_SUPABASE_URL` และ `VITE_SUPABASE_ANON_KEY` จาก Supabase project settings
+2. ตรวจว่า URL และ Supabase publishable key ใน `.github/workflows/deploy.yml` ตรงกับ project ของคุณ ค่านี้เป็น public client config ที่จะอยู่ใน JavaScript bundle อยู่แล้ว ห้ามใช้ `service_role` key
 3. ใน repository settings เปิด Pages โดยเลือก source เป็น GitHub Actions
 4. push เข้า `main` หรือสั่ง workflow `Deploy GroupFlow to GitHub Pages` จากแท็บ Actions
 

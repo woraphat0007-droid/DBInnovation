@@ -50,12 +50,18 @@ create unique index if not exists time_entries_one_active_per_user_idx
   on public.time_entries (user_id) where ended_at is null;
 
 create table if not exists public.workspace_invites (
-  code text primary key check (char_length(code) = 6),
+  code text primary key check (code ~ '^[A-Z0-9]{6}$'),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   created_by uuid not null references auth.users(id) on delete cascade,
   expires_at timestamptz not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.workspace_invites
+  drop constraint if exists workspace_invites_code_check;
+delete from public.workspace_invites where code !~ '^[A-Z0-9]{6}$';
+alter table public.workspace_invites
+  add constraint workspace_invites_code_check check (code ~ '^[A-Z0-9]{6}$');
 
 create or replace function public.is_workspace_member(target_workspace_id uuid)
 returns boolean
@@ -190,7 +196,7 @@ declare
   target_workspace_id uuid;
   clean_code text := upper(trim(p_code));
 begin
-  if clean_code !~ '^[A-F0-9]{6}$' then
+  if clean_code !~ '^[A-Z0-9]{6}$' then
     raise exception 'โค้ดเข้าร่วมต้องมี 6 ตัวอักษร';
   end if;
 
@@ -304,7 +310,7 @@ as $$
 declare
   target_workspace_id uuid;
 begin
-  if p_code !~ '^[A-F0-9]{6}$' then
+  if p_code !~ '^[A-Z0-9]{6}$' then
     raise exception 'รหัสเชิญไม่ถูกต้อง';
   end if;
 

@@ -323,6 +323,17 @@
     let realtimeChannel = null;
     let activeBootUserId = null;
     const workspaceKey = (userId) => `groupflow-workspace-${userId}`;
+    const inviteAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const createInviteCode = () => {
+      const characters = [];
+      while (characters.length < 6) {
+        for (const byte of crypto.getRandomValues(new Uint8Array(6))) {
+          if (byte < 252) characters.push(inviteAlphabet[byte % inviteAlphabet.length]);
+          if (characters.length === 6) break;
+        }
+      }
+      return characters.join('');
+    };
     const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const dayOffset = (offset) => { const date = new Date(); date.setDate(date.getDate() + offset); return dateKey(date); };
     let activeView = 'overview';
@@ -583,7 +594,7 @@
         app.hidden = false;
         await loadWorkspaceData();
         subscribeToWorkspace();
-        const inviteCode = crypto.randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase();
+        const inviteCode = createInviteCode();
         const inviteResult = await supabase.rpc('create_workspace_invite', { p_workspace_id: workspaceId, p_code: inviteCode });
         openInviteModal(inviteResult.error ? '' : inviteResult.data || inviteCode);
         if (inviteResult.error) showToast(`สร้างโปรเจกต์แล้ว แต่สร้างโค้ดเชิญไม่สำเร็จ: ${inviteResult.error.message}`);
@@ -607,7 +618,7 @@
       if (action === 'invite') openInviteModal();
       if (action === 'workspace-menu') openWorkspaceModal();
       if (action === 'create-invite') {
-        const inviteCode = crypto.randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase();
+        const inviteCode = createInviteCode();
         const { data, error } = await supabase.rpc('create_workspace_invite', { p_workspace_id: currentWorkspace.id, p_code: inviteCode });
         if (error) return showToast(error.message);
         const code = data || inviteCode;
