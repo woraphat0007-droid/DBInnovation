@@ -95,17 +95,25 @@
     .text-button { padding: 4px 0; border: 0; color: #527b65; background: transparent; font-size: 9px; font-weight: 600; }
     .text-button:hover { color: var(--green); text-decoration: underline; }
     .task-list { padding: 0 17px 6px; }
-    .task-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 82px 74px; gap: 10px; align-items: center; min-height: 57px; border-top: 1px solid #eff0ec; }
+    .task-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) max-content max-content 74px 72px; gap: 9px; align-items: center; min-height: 57px; border-top: 1px solid #eff0ec; }
     .check-task { display: grid; width: 17px; height: 17px; place-items: center; padding: 0; border: 1px solid #c8d0c8; border-radius: 5px; color: white; background: white; font-size: 11px; }
     .check-task.done { border-color: #6a9378; background: #6a9378; }
     .task-main { min-width: 0; }
     .task-name { overflow: hidden; color: #35423c; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .task-name-button { max-width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+    .task-name-button:hover { color: #527b65; }
     .task-name.done-text { color: #9aa39d; text-decoration: line-through; }
     .task-meta { display: flex; gap: 7px; margin-top: 4px; color: #929b95; font-size: 8px; }
     .priority { width: fit-content; padding: 4px 6px; border-radius: 4px; font-size: 8px; text-align: center; }
     .priority.high { color: #b95440; background: var(--coral-soft); }
     .priority.medium { color: #987127; background: var(--amber-soft); }
     .priority.low { color: #5b7a62; background: var(--green-soft); }
+    .task-status { width: max-content; padding: 4px 6px; border-radius: 4px; font-size: 8px; white-space: nowrap; }
+    .status-not_started { color: #68746d; background: #eef0ec; }
+    .status-in_progress { color: #4e6389; background: var(--blue-soft); }
+    .status-submitted { color: #987127; background: var(--amber-soft); }
+    .status-needs_revision { color: #b95440; background: var(--coral-soft); }
+    .status-approved { color: #4d785b; background: var(--green-soft); }
     .assignee { display: flex; align-items: center; gap: 5px; color: #59665f; font-size: 8px; white-space: nowrap; }
     .mini-avatar { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #394a42; background: #e6d6c6; font-size: 8px; font-weight: 700; }
     .mini-avatar.blue { background: #d7e1ef; }
@@ -154,14 +162,14 @@
     .timer-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 0; border-radius: 5px; color: var(--green); background: var(--lime); font-size: 9px; font-weight: 700; }
     .timer-button.running { color: #a14536; background: var(--coral-soft); }
     .view-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; padding: 0 0 13px; }
-    .filter-group { display: flex; gap: 6px; }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-button { padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; color: #68746d; background: white; font-size: 9px; }
     .filter-button.active { border-color: #b4c9b8; color: var(--green); background: #edf4ed; }
     .search-input { width: 190px; height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; outline: 0; font-size: 9px; }
     .search-input:focus { border-color: #87a78e; }
-    .full-task-list .task-row { grid-template-columns: 20px minmax(0, 1fr) 92px 84px 79px; padding: 0 15px; }
+    .full-task-list .task-row { grid-template-columns: 20px minmax(0, 1fr) max-content 64px 84px 79px; padding: 0 15px; }
     .full-task-list .task-row:first-child { border-top: 0; }
-    .list-head { display: grid; grid-template-columns: 20px minmax(0, 1fr) 92px 84px 79px; gap: 10px; padding: 10px 15px; border-bottom: 1px solid var(--line); color: #8a948d; font-size: 8px; }
+    .list-head { display: grid; grid-template-columns: 20px minmax(0, 1fr) max-content 64px 84px 79px; gap: 9px; padding: 10px 15px; border-bottom: 1px solid var(--line); color: #8a948d; font-size: 8px; }
     .member-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .member-card { padding: 15px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
     .member-card-top { display: flex; align-items: center; gap: 10px; }
@@ -193,6 +201,23 @@
     .field textarea { min-height: 66px; resize: vertical; }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: #87a78e; }
     .modal-actions { display: flex; justify-content: end; gap: 8px; margin-top: 18px; }
+    .task-detail-modal { width: min(760px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; }
+    .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 0 16px; border-bottom: 1px solid var(--line); }
+    .detail-value { color: #647169; font-size: 9px; }
+    .detail-value strong { display: block; margin-top: 5px; color: var(--ink); font-size: 10px; }
+    .detail-section { padding-top: 16px; }
+    .detail-section h3 { margin: 0 0 10px; font-size: 11px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .detail-section .auth-form { margin-top: 10px; }
+    .submission-row, .comment-row, .notification-row { padding: 10px 0; border-top: 1px solid #eff0ec; font-size: 9px; }
+    .submission-row:first-child, .comment-row:first-child, .notification-row:first-child { border-top: 0; }
+    .submission-meta, .comment-meta, .notification-meta { margin-top: 4px; color: var(--muted); font-size: 8px; }
+    .submission-row a { color: #527b65; font-weight: 600; }
+    .comment-body { margin-top: 4px; color: #526057; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .notification-row.unread { border-left: 3px solid var(--coral); padding-left: 9px; }
+    .notification-row button { padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
+    .field input[type="file"] { height: auto; min-height: 36px; }
+    .danger-button { color: #a74738; border-color: #f0d7d0; background: #fff9f7; }
     .toast { position: fixed; z-index: 30; right: 20px; bottom: 20px; padding: 11px 14px; border-radius: 6px; color: white; background: var(--green); box-shadow: 0 8px 25px #182f2750; font-size: 10px; animation: rise-in .2s ease-out; }
     .auth-screen { position: fixed; z-index: 50; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(390px, .82fr); background: #f4f5ef; }
     .auth-screen[hidden] { display: none; }
@@ -255,10 +280,11 @@
       .task-row { grid-template-columns: 18px minmax(0, 1fr) 64px; gap: 7px; }
       .task-row .assignee { display: none; }
       .due { font-size: 7px; }
+      .task-row { grid-template-columns: 18px minmax(0, 1fr) 64px; }
+      .task-row .assignee, .task-row .priority, .task-row .task-status { display: none; }
       .full-task-list .task-row { grid-template-columns: 18px minmax(0, 1fr) 64px; padding-right: 10px; padding-left: 10px; }
-      .full-task-list .task-row .priority { display: none; }
       .list-head { grid-template-columns: 18px minmax(0, 1fr) 64px; padding-right: 10px; padding-left: 10px; }
-      .list-head span:nth-child(3), .list-head span:nth-child(4) { display: none; }
+      .list-head span:nth-child(3), .list-head span:nth-child(4), .list-head span:nth-child(5) { display: none; }
       .member-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 430px) {
@@ -272,6 +298,8 @@
       .search-input { width: 120px; }
       .filter-button { padding: 6px; }
       .timeline-row { grid-template-columns: 67px 1fr; gap: 7px; padding: 10px 9px; }
+      .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .task-detail-modal { padding: 18px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
@@ -318,6 +346,9 @@
     let workspaceMemberships = [];
     let people = [];
     let tasks = [];
+    let submissions = [];
+    let comments = [];
+    let notifications = [];
     let timeEntries = [];
     let activeTimer = null;
     let realtimeChannel = null;
@@ -348,8 +379,16 @@
     const entrySeconds = (entry) => Math.max(0, Math.floor(((entry.ended_at ? new Date(entry.ended_at).getTime() : Date.now()) - new Date(entry.started_at).getTime()) / 1000));
     const elapsedFor = (task) => timeEntries.filter((entry) => entry.task_id === task.id).reduce((sum, entry) => sum + entrySeconds(entry), 0);
     const priorityClass = (priority) => priority === 'สูง' ? 'high' : priority === 'กลาง' ? 'medium' : 'low';
+    const taskStatuses = {
+      not_started: 'ยังไม่เริ่ม',
+      in_progress: 'กำลังดำเนินการ',
+      submitted: 'ส่งงานแล้ว',
+      needs_revision: 'ต้องแก้ไข',
+      approved: 'ตรวจสอบผ่าน'
+    };
+    const statusClass = (status) => `status-${status || 'not_started'}`;
     const getStats = () => {
-      const completed = tasks.filter((task) => task.done).length;
+      const completed = tasks.filter((task) => task.status === 'approved').length;
       const activeHours = timeEntries.reduce((sum, entry) => sum + entrySeconds(entry), 0) / 3600;
       const remainingHours = tasks.filter((task) => !task.done).reduce((sum, task) => sum + Number(task.hours || 0), 0);
       return { completed, total: tasks.length, activeHours, remainingHours };
@@ -365,8 +404,9 @@
       const timer = timeEntries.some((entry) => entry.task_id === task.id && !entry.ended_at);
       const due = formatDate(task.due);
       return `<div class="task-row ${full ? 'full-task-list' : ''}" data-task-row="${task.id}">
-        <button class="check-task ${task.done ? 'done' : ''}" data-toggle-task="${task.id}" aria-label="${task.done ? 'ทำเครื่องหมายว่ายังไม่เสร็จ' : 'ทำเครื่องหมายว่าเสร็จแล้ว'}">${task.done ? '✓' : ''}</button>
-        <div class="task-main"><div class="task-name ${task.done ? 'done-text' : ''}">${escapeHtml(task.title)}</div><div class="task-meta"><span>${escapeHtml(task.category || 'ทั่วไป')}</span><span>·</span><span>${Number(task.hours || 0)} ชม.</span>${timer ? '<span style="color:#bc5844">· กำลังจับเวลา</span>' : ''}</div></div>
+        <button class="check-task" data-open-task="${task.id}" aria-label="เปิดรายละเอียดงาน">↗</button>
+        <div class="task-main"><button class="task-name task-name-button ${task.status === 'approved' ? 'done-text' : ''}" data-open-task="${task.id}">${escapeHtml(task.title)}</button><div class="task-meta"><span>${escapeHtml(task.category || 'ทั่วไป')}</span><span>·</span><span>${Number(task.hours || 0)} ชม.</span>${timer ? '<span style="color:#bc5844">· กำลังจับเวลา</span>' : ''}</div></div>
+        <span class="task-status ${statusClass(task.status)}">${escapeHtml(taskStatuses[task.status] || taskStatuses.not_started)}</span>
         <span class="priority ${priorityClass(task.priority)}">${escapeHtml(task.priority)}</span>
         <span class="assignee">${member ? `${avatar(member.id)}${escapeHtml(member.name.split(' ')[0])}` : 'ยังไม่มอบหมาย'}</span>
         <span class="due ${!task.done && task.due < dayOffset(0) ? 'overdue' : ''}">${due}</span>
@@ -404,12 +444,12 @@
     };
     const renderTasks = () => {
       const filtered = tasks.filter((task) => {
-        const statusMatch = taskFilter === 'ทั้งหมด' || (taskFilter === 'กำลังทำ' && !task.done) || (taskFilter === 'เสร็จแล้ว' && task.done);
+        const statusMatch = taskFilter === 'ทั้งหมด' || task.status === taskFilter;
         return statusMatch && `${task.title} ${task.category} ${memberName(task)}`.toLowerCase().includes(searchQuery.toLowerCase());
       });
       return `${renderHeading('งานทั้งหมด', `ติดตามงานและเวลาของสมาชิก · ${tasks.length} งาน`)}
-        <div class="view-toolbar"><div class="filter-group">${['ทั้งหมด', 'กำลังทำ', 'เสร็จแล้ว'].map((filter) => `<button class="filter-button ${taskFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter}</button>`).join('')}</div><input class="search-input" id="task-search" type="search" placeholder="ค้นหาชื่องาน..." value="${escapeHtml(searchQuery)}" aria-label="ค้นหางาน"></div>
-        <section class="panel full-task-list"><div class="list-head"><span></span><span>ชื่องาน</span><span>ความสำคัญ</span><span>ผู้รับผิดชอบ</span><span style="text-align:right">กำหนดส่ง</span></div>${filtered.length ? filtered.map((task) => taskRow(task, true)).join('') : '<div class="empty-state">ไม่พบงานที่ตรงกับการค้นหา</div>'}</section>`;
+        <div class="view-toolbar"><div class="filter-group">${['ทั้งหมด', ...Object.keys(taskStatuses)].map((filter) => `<button class="filter-button ${taskFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter === 'ทั้งหมด' ? filter : taskStatuses[filter]}</button>`).join('')}</div><input class="search-input" id="task-search" type="search" placeholder="ค้นหาชื่องาน..." value="${escapeHtml(searchQuery)}" aria-label="ค้นหางาน"></div>
+        <section class="panel full-task-list"><div class="list-head"><span></span><span>ชื่องาน</span><span>สถานะ</span><span>สำคัญ</span><span>ผู้รับผิดชอบ</span><span style="text-align:right">กำหนดส่ง</span></div>${filtered.length ? filtered.map((task) => taskRow(task, true)).join('') : '<div class="empty-state">ไม่พบงานที่ตรงกับการค้นหา</div>'}</section>`;
     };
     const renderMembers = () => `${renderHeading('สมาชิกในกลุ่ม', 'ภาพรวมงานที่รับผิดชอบและเวลาที่ใช้')}
       <div class="member-cards">${people.map((member) => { const assigned = tasks.filter((task) => task.assigneeId === member.id); const completed = assigned.filter((task) => task.done).length; const seconds = timeEntries.filter((entry) => entry.user_id === member.id).reduce((sum, entry) => sum + entrySeconds(entry), 0); const estimate = assigned.filter((task) => !task.done).reduce((sum, task) => sum + Number(task.hours || 0), 0); const percent = Math.min(100, Math.round(estimate / 14 * 100)); return `<article class="member-card"><div class="member-card-top">${avatar(member.id)}<div><h3>${escapeHtml(member.name)}</h3><p>${escapeHtml(member.role)}</p></div></div><div class="member-stats"><span>งานเสร็จ <strong>${completed}/${assigned.length}</strong></span><span>เวลาที่บันทึก <strong>${(seconds / 3600).toFixed(1)} ชม.</strong></span></div><div class="capacity"><span class="${percent > 80 ? 'busy' : ''}" style="width:${percent}%"></span></div><div class="member-stats" style="margin-bottom:0"><span>งานที่ยังเหลือ</span><span><strong>${estimate} ชม.</strong></span></div></article>`; }).join('')}</div>`;
@@ -465,6 +505,7 @@
         document.querySelector('#deadline-label').textContent = '';
         document.querySelector('#deadline-count').textContent = '';
       }
+      document.querySelector('.notify-dot').hidden = notifications.some((notification) => !notification.read_at);
     };
     const loadWorkspaces = async () => {
       const { data, error } = await supabase.from('workspace_members').select('workspace_id, role, workspaces(id, name)').eq('user_id', currentUser.id);
@@ -494,13 +535,27 @@
       currentName = people.find((member) => member.id === currentUser.id)?.name || currentName;
       const taskIds = (taskResult.data || []).map((task) => task.id);
       if (taskIds.length) {
-        const { data, error } = await supabase.from('time_entries').select('id, task_id, user_id, started_at, ended_at').in('task_id', taskIds);
-        if (error) throw error;
-        timeEntries = data || [];
+        const [timeResult, submissionResult, commentResult] = await Promise.all([
+          supabase.from('time_entries').select('id, task_id, user_id, started_at, ended_at').in('task_id', taskIds),
+          supabase.from('task_submissions').select('id, task_id, user_id, storage_path, drive_url, file_name, mime_type, file_size, submitted_at').in('task_id', taskIds).order('submitted_at', { ascending: false }),
+          supabase.from('task_comments').select('id, task_id, user_id, body, created_at').in('task_id', taskIds).order('created_at', { ascending: true })
+        ]);
+        if (timeResult.error) throw timeResult.error;
+        if (submissionResult.error) throw submissionResult.error;
+        if (commentResult.error) throw commentResult.error;
+        timeEntries = timeResult.data || [];
+        submissions = submissionResult.data || [];
+        comments = commentResult.data || [];
       } else {
         timeEntries = [];
+        submissions = [];
+        comments = [];
       }
-      tasks = (taskResult.data || []).map((task) => ({ id: task.id, title: task.title, category: task.category, assigneeId: task.assignee_id, due: task.due_date, hours: Number(task.estimate_hours), priority: task.priority, done: task.status === 'done' }));
+      tasks = (taskResult.data || []).map((task) => ({ id: task.id, title: task.title, category: task.category, assigneeId: task.assignee_id, due: task.due_date, hours: Number(task.estimate_hours), priority: task.priority, status: task.status, done: task.status === 'approved' }));
+      await supabase.rpc('create_due_notifications');
+      const { data: notificationData, error: notificationError } = await supabase.from('notifications').select('id, task_id, kind, title, body, created_at, read_at').eq('recipient_id', currentUser.id).order('created_at', { ascending: false }).limit(50);
+      if (notificationError) throw notificationError;
+      notifications = notificationData || [];
       activeTimer = timeEntries.find((entry) => entry.user_id === currentUser.id && !entry.ended_at) || null;
       updateSidebar();
       render();
@@ -510,6 +565,9 @@
       realtimeChannel = supabase.channel(`workspace-${currentWorkspace.id}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter: `workspace_id=eq.${currentWorkspace.id}` }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'time_entries' }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'task_submissions' }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'task_comments' }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${currentUser.id}` }, () => loadWorkspaceData().catch((error) => showToast(error.message)))
         .subscribe();
     };
     const startSession = async (session) => {
@@ -555,10 +613,84 @@
     const openInviteModal = (inviteCode = '') => {
       document.querySelector('#modal-root').innerHTML = `<div class="modal-backdrop" data-dismiss-modal><section class="modal"><div class="modal-head"><div><h2>เชิญสมาชิกเข้าทีม</h2><p>แชร์รหัสนี้ให้เพื่อนเข้าร่วมโปรเจกต์</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div id="invite-content">${inviteCode ? `<label class="field">โค้ดเข้าร่วม<input id="invite-code" readonly value="${escapeHtml(inviteCode)}"></label><button class="button" style="margin-top:12px" data-action="copy-invite">คัดลอกโค้ด</button>` : '<button class="button primary" data-action="create-invite">สร้างโค้ดเชิญ</button>'}</div></section></div>`;
     };
-    const openTaskModal = () => {
+    const formatTimestamp = (value) => new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+    const safeDriveUrl = (value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && ['drive.google.com', 'docs.google.com'].includes(url.hostname) ? url.href : '';
+      } catch {
+        return '';
+      }
+    };
+    const openTaskDetails = async (taskId) => {
+      const task = tasks.find((item) => item.id === taskId);
+      if (!task) return;
       const root = document.querySelector('#modal-root');
-      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><form class="modal" id="task-form"><div class="modal-head"><div><h2>เพิ่มงานใหม่</h2><p>แบ่งงานให้สมาชิกและกำหนดเวลาที่ต้องใช้</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="form-grid"><div class="field full"><label for="task-title">ชื่องาน</label><input id="task-title" name="title" required maxlength="90" placeholder="เช่น ทำแบบสอบถามความพึงพอใจ"></div><div class="field"><label for="task-assignee">ผู้รับผิดชอบ</label><select id="task-assignee" name="assignee"><option value="">ยังไม่มอบหมาย</option>${people.map((member) => `<option value="${member.id}">${escapeHtml(member.name)}</option>`).join('')}</select></div><div class="field"><label for="task-category">หมวดงาน</label><select id="task-category" name="category"><option>วางแผน</option><option>วิจัย</option><option>ออกแบบ</option><option>เอกสาร</option><option>นำเสนอ</option><option>ทั่วไป</option></select></div><div class="field"><label for="task-due">กำหนดส่ง</label><input id="task-due" name="due" type="date" required value="${dayOffset(2)}"></div><div class="field"><label for="task-hours">เวลาประมาณ (ชั่วโมง)</label><input id="task-hours" name="hours" type="number" min="0.5" max="100" step="0.5" value="2" required></div><div class="field full"><label for="task-priority">ความสำคัญ</label><select id="task-priority" name="priority"><option>กลาง</option><option>สูง</option><option>ต่ำ</option></select></div></div><div class="modal-actions"><button class="button" type="button" data-dismiss-modal>ยกเลิก</button><button class="button primary" type="submit">สร้างงาน</button></div></form></div>`;
+      const taskSubmissions = submissions.filter((submission) => submission.task_id === task.id);
+      const submissionRows = await Promise.all(taskSubmissions.map(async (submission) => {
+        let url = safeDriveUrl(submission.drive_url);
+        if (submission.storage_path) {
+          const { data } = await supabase.storage.from('task-submissions').createSignedUrl(submission.storage_path, 3600);
+          url = data?.signedUrl;
+        }
+        const submitter = person(submission.user_id)?.name || 'สมาชิก';
+        return `<div class="submission-row">${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(submission.file_name || 'เปิด Google Drive')}</a>` : `<span>${escapeHtml(submission.file_name || 'ลิงก์ไม่ถูกต้อง')}</span>`}<div class="submission-meta">ส่งโดย ${escapeHtml(submitter)} · ${formatTimestamp(submission.submitted_at)}${submission.file_size ? ` · ${(submission.file_size / 1048576).toFixed(1)} MB` : ''}</div></div>`;
+      }));
+      const submittedUsers = new Set(taskSubmissions.map((submission) => submission.user_id));
+      const pendingMembers = people.filter((member) => !submittedUsers.has(member.id));
+      const taskComments = comments.filter((comment) => comment.task_id === task.id);
+      const isOwner = workspaceMemberships.find((membership) => membership.id === currentWorkspace.id)?.role === 'owner';
+      const isAssignee = task.assigneeId === currentUser.id;
+      const statusControl = isOwner
+        ? `<label class="field">สถานะตรวจสอบ<select id="review-status" data-task-id="${task.id}">${Object.entries(taskStatuses).map(([key, label]) => `<option value="${key}" ${task.status === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
+        : isAssignee
+          ? `<label class="field">สถานะงาน<select id="review-status" data-task-id="${task.id}">${['not_started', 'in_progress'].map((key) => `<option value="${key}" ${task.status === key ? 'selected' : ''}>${taskStatuses[key]}</option>`).join('')}</select></label>`
+          : `<div class="detail-value">สถานะ<strong><span class="task-status ${statusClass(task.status)}">${taskStatuses[task.status]}</span></strong></div>`;
+      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><section class="modal task-detail-modal"><div class="modal-head"><div><h2>${escapeHtml(task.title)}</h2><p>${escapeHtml(task.category || 'ทั่วไป')} · กำหนดส่ง ${formatDate(task.due)}</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="detail-grid"><div class="detail-value">สถานะ<strong><span class="task-status ${statusClass(task.status)}">${escapeHtml(taskStatuses[task.status])}</span></strong></div><div class="detail-value">ผู้รับผิดชอบ<strong>${escapeHtml(memberName(task))}</strong></div><div class="detail-value">เวลาประมาณ<strong>${Number(task.hours)} ชั่วโมง</strong></div>${isOwner ? `<div class="detail-value">ตรวจงาน<strong>${statusControl}</strong></div>` : ''}</div><div class="detail-actions" style="margin-top:12px"><button class="button" data-action="edit-task" data-task-id="${task.id}">✎ แก้ไขงาน</button>${isOwner ? `<button class="button danger-button" data-action="delete-task" data-task-id="${task.id}">ลบงาน</button>` : ''}</div><section class="detail-section"><h3>ส่งงาน (${taskSubmissions.length}/${people.length})</h3>${submissionRows.length ? submissionRows.join('') : '<div class="empty-state">ยังไม่มีสมาชิกส่งงาน</div>'}${pendingMembers.length ? `<div class="submission-meta">ยังไม่ส่ง: ${pendingMembers.map((member) => escapeHtml(member.name)).join(', ')}</div>` : '<div class="submission-meta">สมาชิกส่งงานครบแล้ว</div>'}<form id="submission-form" class="auth-form" data-task-id="${task.id}"><label>อัปโหลดไฟล์ (ไม่เกิน 50 MB)<input name="file" type="file" accept="*/*" required></label><button class="button primary" type="submit">ส่งไฟล์</button></form><form id="drive-submission-form" class="auth-form" data-task-id="${task.id}"><label>หรือแนบลิงก์ Google Drive<input name="drive_url" type="url" placeholder="https://drive.google.com/..." required></label><button class="button" type="submit">ส่งลิงก์</button></form></section><section class="detail-section"><h3>ความคิดเห็น (${taskComments.length})</h3><div class="comment-list">${taskComments.map((comment) => `<article class="comment-row"><strong>${escapeHtml(person(comment.user_id)?.name || 'สมาชิก')}</strong><span class="comment-meta"> · ${formatTimestamp(comment.created_at)}</span><div class="comment-body">${escapeHtml(comment.body)}</div></article>`).join('') || '<div class="empty-state">ยังไม่มีความคิดเห็น</div>'}</div><form id="comment-form" class="auth-form" data-task-id="${task.id}"><label>เพิ่มความคิดเห็น<textarea name="body" maxlength="2000" required placeholder="เขียนความคิดเห็นหรือข้อเสนอแนะ"></textarea></label><button class="button primary" type="submit">ส่งความคิดเห็น</button></form></section></section></div>`;
+    };
+    const openNotificationsModal = () => {
+      const root = document.querySelector('#modal-root');
+      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><section class="modal"><div class="modal-head"><div><h2>การแจ้งเตือน</h2><p>งานที่ได้รับมอบหมาย กำหนดส่ง และการส่งงาน</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div>${notifications.map((notification) => `<article class="notification-row ${notification.read_at ? '' : 'unread'}"><button data-notification-id="${notification.id}" data-task-id="${notification.task_id || ''}"><strong>${escapeHtml(notification.title)}</strong><div>${escapeHtml(notification.body)}</div><div class="notification-meta">${formatTimestamp(notification.created_at)}</div></button></article>`).join('') || '<div class="empty-state">ยังไม่มีการแจ้งเตือน</div>'}</div><button class="button" style="margin-top:12px" data-action="mark-notifications-read">ทำเครื่องหมายว่าอ่านแล้ว</button></section></div>`;
+    };
+    const openTaskModal = (taskId = null) => {
+      const root = document.querySelector('#modal-root');
+      const task = tasks.find((item) => item.id === taskId);
+      const selected = (value, current) => value === current ? 'selected' : '';
+      root.innerHTML = `<div class="modal-backdrop" data-dismiss-modal><form class="modal" id="task-form" data-task-id="${task?.id || ''}"><div class="modal-head"><div><h2>${task ? 'แก้ไขงาน' : 'เพิ่มงานใหม่'}</h2><p>อัปเดตรายละเอียดและผู้รับผิดชอบ</p></div><button class="modal-close" type="button" data-dismiss-modal aria-label="ปิด">×</button></div><div class="form-grid"><div class="field full"><label for="task-title">ชื่องาน</label><input id="task-title" name="title" required maxlength="90" value="${escapeHtml(task?.title || '')}" placeholder="เช่น ทำแบบสอบถามความพึงพอใจ"></div><div class="field"><label for="task-assignee">ผู้รับผิดชอบ</label><select id="task-assignee" name="assignee"><option value="">ยังไม่มอบหมาย</option>${people.map((member) => `<option value="${member.id}" ${selected(member.id, task?.assigneeId)}>${escapeHtml(member.name)}</option>`).join('')}</select></div><div class="field"><label for="task-category">หมวดงาน</label><select id="task-category" name="category">${['วางแผน', 'วิจัย', 'ออกแบบ', 'เอกสาร', 'นำเสนอ', 'ทั่วไป'].map((category) => `<option ${selected(category, task?.category)}>${category}</option>`).join('')}</select></div><div class="field"><label for="task-due">กำหนดส่ง</label><input id="task-due" name="due" type="date" required value="${task?.due || dayOffset(2)}"></div><div class="field"><label for="task-hours">เวลาประมาณ (ชั่วโมง)</label><input id="task-hours" name="hours" type="number" min="0.5" max="100" step="0.5" value="${task?.hours || 2}" required></div><div class="field full"><label for="task-priority">ความสำคัญ</label><select id="task-priority" name="priority">${['กลาง', 'สูง', 'ต่ำ'].map((priority) => `<option ${selected(priority, task?.priority)}>${priority}</option>`).join('')}</select></div></div><div class="modal-actions"><button class="button" type="button" data-dismiss-modal>ยกเลิก</button><button class="button primary" type="submit">${task ? 'บันทึกการแก้ไข' : 'สร้างงาน'}</button></div></form></div>`;
       document.querySelector('#task-title').focus();
+    };
+    const submitWork = async (taskId, file, driveUrl = '') => {
+      let storagePath = null;
+      const previous = submissions.find((item) => item.task_id === taskId && item.user_id === currentUser.id);
+      if (file) {
+        if (file.size > 50 * 1024 * 1024) throw new Error('ไฟล์ต้องมีขนาดไม่เกิน 50 MB');
+        const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-90);
+        storagePath = `${currentWorkspace.id}/${taskId}/${currentUser.id}/${Date.now()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from('task-submissions').upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+        if (uploadError) throw uploadError;
+      }
+      const { error } = await supabase.from('task_submissions').upsert({
+        task_id: taskId,
+        user_id: currentUser.id,
+        storage_path: storagePath,
+        drive_url: driveUrl || null,
+        file_name: file?.name || null,
+        mime_type: file ? file.type || 'application/octet-stream' : null,
+        file_size: file?.size ?? null,
+        submitted_at: new Date().toISOString()
+      }, { onConflict: 'task_id,user_id' });
+      if (error) {
+        if (storagePath) await supabase.storage.from('task-submissions').remove([storagePath]);
+        throw error;
+      }
+      const { error: statusError } = await supabase.from('tasks').update({ status: 'submitted' }).eq('id', taskId).eq('workspace_id', currentWorkspace.id);
+      if (statusError) throw statusError;
+      if (previous?.storage_path && previous.storage_path !== storagePath) {
+        await supabase.storage.from('task-submissions').remove([previous.storage_path]);
+      }
+      await loadWorkspaceData();
+      await openTaskDetails(taskId);
+      showToast('ส่งงานเรียบร้อยแล้ว');
     };
     const toggleTimer = async (taskId) => {
       if (activeTimer) {
@@ -607,12 +739,15 @@
       document.querySelector('#rename-input').focus();
     };
     document.addEventListener('click', async (event) => {
+      const taskLink = event.target.closest('[data-open-task]');
+      if (taskLink) await openTaskDetails(taskLink.dataset.openTask);
       const viewButton = event.target.closest('[data-view]');
       if (viewButton) { activeView = viewButton.dataset.view; document.querySelector('#sidebar').classList.remove('open'); render(); }
       const viewLink = event.target.closest('[data-view-link]');
       if (viewLink) { activeView = viewLink.dataset.viewLink; render(); }
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'new-task') openTaskModal();
+      if (action === 'edit-task') openTaskModal(event.target.closest('[data-task-id]').dataset.taskId);
       if (action === 'create-workspace') await createWorkspace();
       if (action === 'start-timer' || action === 'stop-timer') await toggleTimer();
       if (action === 'invite') openInviteModal();
@@ -625,6 +760,36 @@
         document.querySelector('#invite-content').innerHTML = `<label class="field">รหัสเชิญ<input id="invite-code" readonly value="${escapeHtml(code)}"></label><button class="button" style="margin-top:12px" data-action="copy-invite">คัดลอกรหัส</button>`;
       }
       if (action === 'copy-invite') { await navigator.clipboard.writeText(document.querySelector('#invite-code').value); showToast('คัดลอกรหัสเชิญแล้ว'); }
+      if (action === 'delete-task') {
+        const taskId = event.target.closest('[data-task-id]').dataset.taskId;
+        if (!confirm('ลบงานนี้และข้อมูลที่แนบไว้หรือไม่?')) return;
+        const { data: fileRows, error: submissionError } = await supabase.from('task_submissions').select('storage_path').eq('task_id', taskId).not('storage_path', 'is', null);
+        if (submissionError) return showToast(submissionError.message);
+        const paths = (fileRows || []).map((row) => row.storage_path);
+        if (paths.length) {
+          const { error: storageError } = await supabase.storage.from('task-submissions').remove(paths);
+          if (storageError) return showToast(storageError.message);
+        }
+        const { error } = await supabase.from('tasks').delete().eq('id', taskId).eq('workspace_id', currentWorkspace.id);
+        if (error) return showToast(error.message);
+        document.querySelector('#modal-root').innerHTML = '';
+        await loadWorkspaceData();
+        showToast('ลบงานแล้ว');
+      }
+      if (action === 'mark-notifications-read') {
+        const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('recipient_id', currentUser.id).is('read_at', null);
+        if (error) return showToast(error.message);
+        await loadWorkspaceData();
+        openNotificationsModal();
+      }
+      const notificationButton = event.target.closest('[data-notification-id]');
+      if (notificationButton) {
+        await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', notificationButton.dataset.notificationId).eq('recipient_id', currentUser.id);
+        const taskId = notificationButton.dataset.taskId;
+        await loadWorkspaceData();
+        if (taskId) await openTaskDetails(taskId);
+        else openNotificationsModal();
+      }
       const workspaceChoice = event.target.closest('[data-select-workspace]');
       if (workspaceChoice) {
         currentWorkspace = workspaceMemberships.find((item) => item.id === workspaceChoice.dataset.selectWorkspace);
@@ -655,8 +820,17 @@
       const week = event.target.closest('[data-week]');
       if (week) { weekOffset += Number(week.dataset.week); renderWeek(); }
       if (event.target.closest('#menu-toggle')) document.querySelector('#sidebar').classList.toggle('open');
-      if (event.target.closest('#notify-button')) showToast('ไม่มีการแจ้งเตือนใหม่');
+      if (event.target.closest('#notify-button')) openNotificationsModal();
       if (event.target.closest('#profile-button')) openRenameModal();
+    });
+    document.addEventListener('change', async (event) => {
+      if (event.target.id !== 'review-status') return;
+      const taskId = event.target.dataset.taskId;
+      const { error } = await supabase.from('tasks').update({ status: event.target.value }).eq('id', taskId).eq('workspace_id', currentWorkspace.id);
+      if (error) return showToast(error.message);
+      await loadWorkspaceData();
+      await openTaskDetails(taskId);
+      showToast('อัปเดตสถานะตรวจสอบแล้ว');
     });
     document.addEventListener('input', (event) => {
       if (event.target.id === 'task-search') { const position = event.target.selectionStart; searchQuery = event.target.value; render(); const input = document.querySelector('#task-search'); input.focus(); input.setSelectionRange(position, position); }
@@ -695,22 +869,57 @@
       if (event.target.id === 'task-form') {
         event.preventDefault();
         const data = new FormData(event.target);
-        const { error } = await supabase.from('tasks').insert({
-          workspace_id: currentWorkspace.id,
+        const taskId = event.target.dataset.taskId;
+        const values = {
           title: data.get('title').trim(),
           category: data.get('category'),
           assignee_id: data.get('assignee') || null,
           due_date: data.get('due'),
           estimate_hours: Number(data.get('hours')),
-          priority: data.get('priority'),
-          status: 'todo',
-          created_by: currentUser.id
-        });
+          priority: data.get('priority')
+        };
+        const result = taskId
+          ? await supabase.from('tasks').update(values).eq('id', taskId).eq('workspace_id', currentWorkspace.id)
+          : await supabase.from('tasks').insert({ ...values, workspace_id: currentWorkspace.id, status: 'not_started', created_by: currentUser.id });
+        const { error } = result;
         if (error) return showToast(error.message);
         document.querySelector('#modal-root').innerHTML = '';
         activeView = 'tasks';
         await loadWorkspaceData();
-        showToast('เพิ่มงานใหม่แล้ว');
+        showToast(taskId ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มงานใหม่แล้ว');
+      }
+      if (event.target.id === 'submission-form') {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const taskId = event.target.dataset.taskId;
+        try {
+          await submitWork(taskId, formData.get('file'));
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+      if (event.target.id === 'drive-submission-form') {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const taskId = event.target.dataset.taskId;
+        const driveUrl = formData.get('drive_url').trim();
+        try {
+          const parsed = new URL(driveUrl);
+          if (parsed.protocol !== 'https:' || !['drive.google.com', 'docs.google.com'].includes(parsed.hostname)) throw new Error('กรุณาใช้ลิงก์ Google Drive หรือ Google Docs');
+          await submitWork(taskId, null, driveUrl);
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+      if (event.target.id === 'comment-form') {
+        event.preventDefault();
+        const taskId = event.target.dataset.taskId;
+        const body = new FormData(event.target).get('body').trim();
+        const { error } = await supabase.from('task_comments').insert({ task_id: taskId, user_id: currentUser.id, body });
+        if (error) return showToast(error.message);
+        await loadWorkspaceData();
+        await openTaskDetails(taskId);
+        showToast('ส่งความคิดเห็นแล้ว');
       }
       if (event.target.id === 'join-workspace-form') {
         event.preventDefault();
