@@ -50,7 +50,7 @@ create unique index if not exists time_entries_one_active_per_user_idx
   on public.time_entries (user_id) where ended_at is null;
 
 create table if not exists public.workspace_invites (
-  code text primary key check (char_length(code) between 8 and 32),
+  code text primary key check (char_length(code) = 6),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   created_by uuid not null references auth.users(id) on delete cascade,
   expires_at timestamptz not null,
@@ -188,10 +188,15 @@ set search_path = ''
 as $$
 declare
   target_workspace_id uuid;
+  clean_code text := upper(trim(p_code));
 begin
+  if clean_code !~ '^[A-F0-9]{6}$' then
+    raise exception 'โค้ดเข้าร่วมต้องมี 6 ตัวอักษร';
+  end if;
+
   select wi.workspace_id into target_workspace_id
   from public.workspace_invites wi
-  where wi.code = upper(trim(p_code)) and wi.expires_at > now();
+  where wi.code = clean_code and wi.expires_at > now();
 
   if target_workspace_id is null then
     raise exception 'รหัสเชิญไม่ถูกต้องหรือหมดอายุแล้ว';
@@ -299,7 +304,7 @@ as $$
 declare
   target_workspace_id uuid;
 begin
-  if p_code !~ '^[A-F0-9]{8,32}$' then
+  if p_code !~ '^[A-F0-9]{6}$' then
     raise exception 'รหัสเชิญไม่ถูกต้อง';
   end if;
 
