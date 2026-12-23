@@ -319,7 +319,7 @@ begin
     'due_soon',
     'งานใกล้ถึงกำหนดส่ง',
     'งาน "' || t.title || '" ครบกำหนด ' || to_char(t.due_date, 'DD/MM/YYYY'),
-    'due:' || t.id::text || ':' || t.due_date::text
+    'due:' || t.id::text || ':' || t.assignee_id::text || ':' || t.due_date::text
   from public.tasks t
   where t.assignee_id = auth.uid()
     and t.due_date between current_date and current_date + 1
